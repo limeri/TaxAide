@@ -1,5 +1,6 @@
 import { isStudentAge, isUnder19 } from '../model/ages';
 import { Citizenship, DependentCitizenship, Relationship } from '../model/choices';
+import { dependentFilesJointly, dependentMarried } from '../model/dependentMarriage';
 import { fitsQualifyingChildList } from '../model/relationships';
 import { winsTiebreaker } from '../model/tiebreaker';
 import { livedOverHalfYear } from '../model/residency';
@@ -11,7 +12,7 @@ import { decide, jump, result } from './boxBuilders';
 const page1: ChartBox[] = [
   decide('1.1', (a) => !a.is('depCitizenship', DependentCitizenship.none), 'spouse-check', '1.2'),
   decide('1.2', (a) => a.is('tpCitizenship', Citizenship.usCitizen) && a.yes('adopting'), 'spouse-check', '1.3'),
-  decide('1.3', (a) => a.yes('depMarried'),
+  decide('1.3', dependentMarried,
     { to: '1.9', because: '{Dep} is not a U.S. citizen, national or resident and was married.' }, '1.5'),
   decide('1.5', (a) => a.yes('fiveTests'),
     '1.12', { to: '1.9', because: '{Dep} does not meet the five qualifying child tests.' }),
@@ -21,7 +22,7 @@ const page1: ChartBox[] = [
     '1.6', { to: '1.8', because: '{Dep}\'s relationship to you is not on the qualifying child list.' }),
   decide('1.6', (a) => isUnder19(a.value('depAge')), '1.10', '1.7'),
   decide('1.7', (a) => isStudentAge(a.value('depAge')) && a.yes('fullTimeStudent'), '1.10', '1.11'),
-  decide('1.10', (a) => a.yes('youngerThanYou'), '1.13', '1.11'),
+  decide('1.10', (a) => !a.yes('olderThanYou'), '1.13', '1.11'),
   decide('1.11', (a) => a.yes('disabled'),
     '1.13', { to: '1.8', because: '{Dep} does not meet the qualifying child age test and is not permanently and totally disabled.' }),
   decide('1.13', (a) => livedOverHalfYear(a.value('monthsWithYou')),
@@ -45,7 +46,7 @@ const page2: ChartBox[] = [
   decide('1.22', (a) => a.yes('parentStepparentOrFoster'), '1.25', '1.24'),
   decide('1.24', (a) => a.yes('agiHighest'),
     '1.25', { to: '1.23', because: 'Your AGI is not higher than everyone else\'s who could claim {dep}.' }),
-  decide('1.25', (a) => a.yes('depFilesJointly'),
+  decide('1.25', dependentFilesJointly,
     { to: '1.28', because: '{Dep} is filing a joint return.' }, '1.26'),
   decide('1.26', (a) => a.yes('tpCanBeClaimed'),
     { to: '1.27', because: 'Someone else can claim {you} as a dependent.' }, '1.29'),
@@ -82,7 +83,7 @@ const page3: ChartBox[] = [
   decide('1.48', (a) => a.yes('gave600Support'), '1.50', '1.45'),
   decide('1.45', (a) => a.yes('hasForm8332'),
     '1.50', { to: '1.49', because: 'You do not have a Form 8332 or a decree that lets you claim {dep}.' }),
-  decide('1.50', (a) => a.yes('depFilesJointly'),
+  decide('1.50', dependentFilesJointly,
     { to: '1.53', because: '{Dep} is filing a joint return.' }, '1.51'),
   decide('1.51', (a) => a.yes('tpCanBeClaimed'),
     { to: '1.53', because: 'Someone else can claim {you} as a dependent.' }, '1.52'),

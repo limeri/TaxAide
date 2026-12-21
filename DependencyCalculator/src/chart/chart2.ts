@@ -1,4 +1,5 @@
 import { Relationship } from '../model/choices';
+import { dependentFilesJointly } from '../model/dependentMarriage';
 import { fitsQualifyingRelativeList } from '../model/relationships';
 import { livedAllYear, livedOverHalfYear } from '../model/residency';
 import type { ChartBox } from './box';
@@ -25,13 +26,13 @@ const page4: ChartBox[] = [
   decide('2.11', (a) => a.yes('disabled'), '2.14', TOO_MUCH_INCOME),
   decide('2.14', (a) => a.yes('incomeUnderLimitWithoutWorkshop'), '2.16', TOO_MUCH_INCOME),
   decide('2.16', (a) => a.yes('tpCanBeClaimed'), YOU_CAN_BE_CLAIMED, '2.18'),
-  decide('2.18', (a) => a.yes('depFilesJointly'), FILES_JOINTLY, '2.20'),
+  decide('2.18', dependentFilesJointly, FILES_JOINTLY, '2.20'),
   // Boxes 10, 13, 15, 17, 19: lived with you all year, or a multiple support agreement, leading to box 24.
   decide('2.10', (a) => a.yes('incomeUnderLimit'), '2.17', '2.13'),
   decide('2.13', (a) => a.yes('disabled'), '2.15', TOO_MUCH_INCOME),
   decide('2.15', (a) => a.yes('incomeUnderLimitWithoutWorkshop'), '2.17', TOO_MUCH_INCOME),
   decide('2.17', (a) => a.yes('tpCanBeClaimed'), YOU_CAN_BE_CLAIMED, '2.19'),
-  decide('2.19', (a) => a.yes('depFilesJointly'), FILES_JOINTLY, '2.21'),
+  decide('2.19', dependentFilesJointly, FILES_JOINTLY, '2.21'),
   jump('2.20', '2.22'),
   jump('2.21', '2.24'),
   result('2.2'),

@@ -4,8 +4,8 @@ import { runScenario, verdictsOf } from './scenario';
 const COLORADO_DEFAULT = {
   tpCitizenship: 'usCitizen', tpHasSsn: 'yes', tpMarried: 'yes', filingJointly: 'yes',
   spouseCitizenship: 'usCitizen', spouseHasSsn: 'yes', tpCanBeClaimed: 'no',
-  depCitizenship: 'usCitizen', relationship: 'child', depAge: 'from1to12', youngerThanYou: 'yes',
-  monthsWithYou: 'twelve', qualifyingChildOfAnother: 'no', depFilesJointly: 'no',
+  depCitizenship: 'usCitizen', relationship: 'child', depAge: 'from1to12', olderThanYou: 'no',
+  monthsWithYou: 'twelve', qualifyingChildOfAnother: 'no',
   parentsLivedApart: 'no', depGaveOverHalfOwnSupport: 'no', depHasSsn: 'yes', drugConviction: 'no',
 } as const;
 
@@ -26,7 +26,7 @@ describe('typical cases', () => {
   });
 
   it('switches a 17-year-old to the credit for other dependents', () => {
-    const result = runScenario({ ...COLORADO_DEFAULT, depAge: 'seventeen', incapableOfSelfCare: 'no' });
+    const result = runScenario({ ...COLORADO_DEFAULT, depAge: 'seventeen', depFilesJointly: 'no', incapableOfSelfCare: 'no' });
     const verdicts = verdictsOf(result);
     expect(verdicts.childTaxCredit).toBe('no');
     expect(verdicts.otherDependents).toBe('yes');
@@ -35,7 +35,7 @@ describe('typical cases', () => {
 
   it('makes a parent who qualifies through Chart 2 a qualifying relative', () => {
     const result = runScenario({
-      ...COLORADO_DEFAULT, relationship: 'parent', qualifyingChildOfAnother: 'no', youGaveOverHalfSupport: 'yes',
+      ...COLORADO_DEFAULT, relationship: 'parent', qualifyingChildOfAnother: 'no', youGaveOverHalfSupport: 'yes', depFilesJointly: 'no',
       incomeUnderLimit: 'yes', monthsWithYou: 'none', incapableOfSelfCare: 'no',
     });
     expect(result.walk.resultId).toBe('2.25');
@@ -106,7 +106,7 @@ describe('special cases', () => {
 
   it('turns a friend who lived with you all year into a qualifying relative without HOH', () => {
     const result = runScenario({
-      ...SINGLE, relationship: 'other', monthsWithYou: 'twelve', youGaveOverHalfSupport: 'yes', incomeUnderLimit: 'yes',
+      ...SINGLE, relationship: 'other', monthsWithYou: 'twelve', depFilesJointly: 'no', youGaveOverHalfSupport: 'yes', incomeUnderLimit: 'yes',
       incapableOfSelfCare: 'no', depHasSsn: 'yes',
     });
     expect(result.walk.resultId).toBe('2.24');
@@ -129,13 +129,13 @@ describe('cases checked against the Colorado calculator (v9.01) on 12/21/2026', 
   });
 
   it('17-year-old: matches Colorado', () => {
-    const verdicts = verdictsOf(runScenario({ ...SINGLE, depAge: 'seventeen', incapableOfSelfCare: 'no' }));
+    const verdicts = verdictsOf(runScenario({ ...SINGLE, depAge: 'seventeen', depFilesJointly: 'no', incapableOfSelfCare: 'no' }));
     expect([verdicts.childCare, verdicts.childTaxCredit, verdicts.otherDependents]).toEqual(['no', 'no', 'yes']);
   });
 
   it('parent who lived with you all year: matches Colorado', () => {
     const result = runScenario({
-      ...SINGLE, relationship: 'parent', depAge: 'over23', youGaveOverHalfSupport: 'yes', incomeUnderLimit: 'yes',
+      ...SINGLE, relationship: 'parent', depAge: 'over23', depFilesJointly: 'no', youGaveOverHalfSupport: 'yes', incomeUnderLimit: 'yes',
       qualifyingChildOfAnother: 'no', incapableOfSelfCare: 'no',
     });
     expect(verdictsOf(result)).toEqual({
@@ -172,5 +172,19 @@ describe('tiebreaker (Chart 1, box 17)', () => {
   it('rule 4: with no parent involved, the highest AGI wins', () => {
     expect(boxAfter17({ youAreParent: 'no', otherClaimantIsParent: 'no', agiHighest: 'yes' })).toBe(true);
     expect(boxAfter17({ youAreParent: 'no', otherClaimantIsParent: 'no', agiHighest: 'no' })).toBe(false);
+  });
+});
+
+describe('young dependents', () => {
+  it('never asks whether a child 13 or younger is married or filing jointly', () => {
+    for (const depAge of ['bornThisYear', 'from1to12', 'thirteen']) {
+      const result = runScenario({ ...COLORADO_DEFAULT, depAge, incapableOfSelfCare: 'no' });
+      expect(result.walk.used).not.toContain('depFilesJointly');
+      expect(result.walk.used).not.toContain('depMarried');
+    }
+  });
+
+  it('still asks a 14-year-old about a joint return', () => {
+    expect(() => runScenario({ ...COLORADO_DEFAULT, depAge: 'from14to16' })).toThrow(/depFilesJointly/);
   });
 });

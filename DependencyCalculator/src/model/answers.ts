@@ -55,6 +55,11 @@ export class AnswerReader {
     return value;
   }
 
+  /** The answer if one was given, without asking for it; for questions that only matter sometimes. */
+  known(id: FactId): string | undefined {
+    return this.answers.has(id) ? this.value(id) : undefined;
+  }
+
   yes(id: FactId): boolean {
     return this.value(id) === YES;
   }

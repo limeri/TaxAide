@@ -3,7 +3,7 @@ import { figuresFor } from './taxYear';
 
 /**
  * Fills the placeholders that question and explanation text can use: {dep}, {Dep}, {year}, {threshold},
- * {deathYears}, and {you} / {You}, which read "you or your spouse" on a joint return.
+ * {deathYears}, {you} / {You} ("you or your spouse" on a joint return) and {youBoth} ("both you and your spouse").
  */
 export function fillText(template: string, details: CaseDetails, filingJointly = false): string {
   const values = placeholderValues(details, filingJointly);
@@ -19,6 +19,7 @@ function placeholderValues(details: CaseDetails, filingJointly: boolean): Record
     Dep: capitalize(dependent),
     you,
     You: capitalize(you),
+    youBoth: filingJointly ? 'both you and your spouse' : 'you',
     year: String(year),
     threshold: '$' + figuresFor(year).relativeIncomeLimit.toLocaleString('en-US'),
     deathYears: `${year - 2} or ${year - 1}`,

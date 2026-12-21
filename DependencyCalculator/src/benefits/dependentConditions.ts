@@ -1,5 +1,6 @@
 import { isUnder13, isUnder17 } from '../model/ages';
 import { AgeBand, DependentCitizenship } from '../model/choices';
+import { dependentMarried } from '../model/dependentMarriage';
 import { livedOverHalfYear } from '../model/residency';
 import { allPass, fail, maybe, PASS, requireNo, requireYes, type Condition } from './check';
 import { filesJointly } from './filingConditions';
@@ -23,7 +24,7 @@ export const yourOrSpouseSsn: Condition = (a) => {
 
 export const dependentSsn = requireYes('depHasSsn', '{Dep} does not have an SSN valid for employment.');
 
-export const dependentNotMarried = requireNo('depMarried', '{Dep} was married.');
+export const dependentNotMarried: Condition = (a) => (dependentMarried(a) ? fail('{Dep} was married.') : PASS);
 
 export const dependentUsPerson: Condition = (a) =>
   a.is('depCitizenship', DependentCitizenship.canadaMexico)

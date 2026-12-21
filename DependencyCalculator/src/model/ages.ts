@@ -10,6 +10,11 @@ export function isUnder13(age: string): boolean {
   return UNDER_13.includes(age);
 }
 
+/** 13 or younger: too young to be married or to file a joint return, so those questions are skipped. */
+export function isThirteenOrYounger(age: string): boolean {
+  return UNDER_13.includes(age) || age === A.thirteen;
+}
+
 export function isUnder17(age: string): boolean {
   return UNDER_17.includes(age);
 }

@@ -88,10 +88,11 @@ export const DEPENDENT_FACTS = {
     options: yesNo(),
     terms: ['fullTimeStudent', 'school'],
   },
-  youngerThanYou: {
+  olderThanYou: {
     about: 'dependent',
-    summary: 'Younger than you',
-    prompt: 'Was {dep} younger than {you}?',
+    summary: 'Older than you',
+    prompt: 'Is {dep} older than {youBoth}?',
+    details: ['Answer Yes if {dep} is the same age, too.'],
     options: yesNo(),
   },
   disabled: {
