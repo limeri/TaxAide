@@ -1,0 +1,109 @@
+import { Interview } from '../interview/interview';
+import { QuestionState, ResultState } from '../interview/interviewStates';
+import type { CaseDetails } from '../model/caseDetails';
+import type { FactId } from '../model/factCatalog';
+import { fillText } from '../model/text';
+import { answersPanel } from './answersPanel';
+import { DefinitionsView } from './definitions';
+import { button, h } from './dom';
+import { ErrorReporter } from './errorReporter';
+import { Popup } from './popup';
+import { questionScreen } from './questionScreen';
+import { resultScreen } from './resultScreen';
+import type { InterviewActions, ScreenTools } from './screenTools';
+import { startScreen } from './startScreen';
+
+/** The page: lays it out once, then redraws the current screen and the answers list after every action. */
+export class App {
+  private readonly interview = new Interview();
+  private readonly banner = h('div', { class: 'error-banner', attrs: { role: 'alert' } });
+  private readonly caseLine = h('p', { class: 'case-line' });
+  private readonly printDate = h('p', { class: 'print-only print-date' });
+  private readonly screen = h('main', { class: 'screen-area', attrs: { 'aria-live': 'polite' } });
+  private readonly aside = h('aside', { class: 'answers-area' });
+  private readonly errors = new ErrorReporter(this.banner);
+  private readonly popup: Popup;
+  private readonly definitions: DefinitionsView;
+
+  constructor(private readonly root: HTMLElement) {
+    this.popup = new Popup(root);
+    this.definitions = new DefinitionsView(this.popup, (text) => fillText(text, this.interview.caseDetails));
+  }
+
+  start(): void {
+    this.errors.install();
+    this.banner.hidden = true;
+    this.root.prepend(this.header(), this.banner, h('div', { class: 'layout' }, this.screen, this.aside), this.footer());
+    document.addEventListener('keydown', this.errors.guard((event: KeyboardEvent) => this.shortcut(event)));
+    this.errors.guard(() => this.render())();
+  }
+
+  private render(): void {
+    const tools = this.tools();
+    const state = this.interview.state;
+    const content = state instanceof QuestionState ? questionScreen(state, tools)
+      : state instanceof ResultState ? resultScreen(state, tools)
+      : startScreen(tools, this.interview.answerFor('tpCitizenship') !== undefined);
+    this.screen.replaceChildren(content);
+    const used = state instanceof QuestionState || state instanceof ResultState ? state.walk.used : [];
+    this.aside.replaceChildren(answersPanel(used, (fact) => this.interview.answerFor(fact), tools));
+    this.caseLine.textContent = caseLine(this.interview.caseDetails);
+    content.querySelector<HTMLElement>('h2')?.focus();
+  }
+
+  private tools(): ScreenTools {
+    const details = this.interview.caseDetails;
+    return { details, actions: this.actions(), definitions: this.definitions, popup: this.popup, fill: (text) => fillText(text, details) };
+  }
+
+  /** Every action goes through the error handler, then redraws. */
+  private actions(): InterviewActions {
+    const run = <A extends unknown[]>(action: (...args: A) => void) =>
+      this.errors.guard((...args: A) => { action(...args); this.render(); });
+    return {
+      begin: run((details: CaseDetails) => this.interview.begin(details)),
+      answer: run((value: string) => this.interview.answer(value)),
+      back: run(() => this.interview.back()),
+      change: run((fact: FactId) => this.interview.change(fact)),
+      startOver: run(() => this.interview.startOver()),
+      nextDependent: run(() => this.interview.nextDependent()),
+      print: this.errors.guard(() => this.print()),
+    };
+  }
+
+  private print(): void {
+    this.printDate.textContent = `Prepared ${new Date().toLocaleDateString('en-US', { dateStyle: 'long' })}`;
+    window.print();
+  }
+
+  /** Number keys pick an answer (1 = first button); Y and N answer Yes/No questions. */
+  private shortcut(event: KeyboardEvent): void {
+    if (!(this.interview.state instanceof QuestionState) || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.target instanceof HTMLInputElement || document.querySelector('dialog[open]')) return;
+    const key = event.key.toLowerCase();
+    const index = key === 'y' ? 1 : key === 'n' ? 2 : Number(key);
+    const options = this.screen.querySelectorAll<HTMLButtonElement>('.options .option');
+    if (options.length === 2 || (key !== 'y' && key !== 'n')) options[index - 1]?.click();
+  }
+
+  private header(): HTMLElement {
+    return h('header', { class: 'page-header' },
+      h('div', {}, h('h1', { text: 'Qualifying Child or Relative Calculator' }), this.caseLine,
+        this.printDate),
+      button('Definitions', () => this.definitions.showAll(), 'button screen-only'));
+  }
+
+  private footer(): HTMLElement {
+    return h('footer', { class: 'page-footer' }, h('p', {
+      text: 'Based on the AARP Foundation Tax-Aide Qualifying Child or Relative Resource Tool (rev. 2026-09). ' +
+        'For use by Tax-Aide volunteers. Not tax advice: confirm results with NTTC 4012 and IRS publications. Nothing you enter is saved.',
+    }));
+  }
+}
+
+function caseLine(details: CaseDetails): string {
+  const parts = [`Tax year ${details.taxYear}`];
+  if (details.taxpayerName.trim()) parts.push(`Taxpayer: ${details.taxpayerName.trim()}`);
+  if (details.dependentName.trim()) parts.push(`Dependent: ${details.dependentName.trim()}`);
+  return parts.join('  ·  ');
+}

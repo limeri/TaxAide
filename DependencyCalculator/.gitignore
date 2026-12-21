@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+*.log
+
+# The resource tool PDF is for Tax-Aide volunteers only; keep it local.
+docs/*.pdf
