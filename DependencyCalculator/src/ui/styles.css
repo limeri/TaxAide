@@ -84,7 +84,7 @@ body { margin: 0; background: #fff; }
 }
 
 .button:hover { border-color: var(--accent); }
-.button:focus-visible, .option:focus-visible, .badge:focus-visible, .answer-change:focus-visible, .term-button:focus-visible {
+.button:focus-visible, .option:focus-visible, .answer-change:focus-visible, .term-button:focus-visible {
   outline: 3px solid #f0b400;
   outline-offset: 2px;
 }
@@ -164,25 +164,43 @@ body { margin: 0; background: #fff; }
 
 /* Results */
 
-.benefits { width: 100%; max-width: 32rem; border-collapse: collapse; margin-bottom: 1rem; }
-.benefits caption { text-align: left; color: var(--muted); font-size: 0.9rem; padding-bottom: 0.4rem; }
-.benefits th { text-align: left; font-weight: 500; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); }
-.benefits td { text-align: right; padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--line); }
+.benefits { max-width: 36rem; margin-bottom: 1rem; }
+.benefits-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.4rem; }
+.benefits-top .hint { margin: 0; }
+.button.small { font-size: 0.9rem; padding: 0.3rem 0.7rem; }
+.benefit-list { border-top: 1px solid var(--line); }
+.benefit-row { border-bottom: 1px solid var(--line); }
+div.benefit-row, .benefit-row > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.benefit-row > summary { cursor: pointer; list-style: none; gap: 0.5rem; }
+.benefit-row > summary::-webkit-details-marker { display: none; }
+.benefit-row > summary::before { content: '▸'; color: var(--muted); width: 1rem; }
+.benefit-row[open] > summary::before { content: '▾'; }
+.benefit-row > summary:hover { background: var(--panel); }
+.benefit-row > summary:focus-visible { outline: 3px solid #f0b400; outline-offset: -3px; }
+div.benefit-row { padding-left: 2rem; }
+.benefit-name { flex: 1; }
+.benefit-explanation { padding: 0 0.75rem 0.75rem 1.5rem; }
+.benefit-row.no .benefit-explanation { border-left: 4px solid var(--no-bg); }
+.benefit-row.maybe .benefit-explanation { border-left: 4px solid var(--maybe-bg); }
 
 .badge {
   min-width: 5.5rem;
-  font: inherit;
+  text-align: center;
   font-weight: 700;
   padding: 0.25rem 0.6rem;
-  border: 1px solid transparent;
   border-radius: 6px;
-  cursor: pointer;
 }
 
 .badge.yes { background: var(--yes-bg); color: var(--yes-ink); }
 .badge.no { background: var(--no-bg); color: var(--no-ink); }
 .badge.maybe { background: var(--maybe-bg); color: var(--maybe-ink); }
-.badge.no::after, .badge.maybe::after { content: ' ⓘ'; font-weight: 400; }
 
 .caution { max-width: 32rem; padding: 0.75rem 1rem; border-left: 4px solid var(--maybe-ink); background: var(--maybe-bg); }
 .path summary { cursor: pointer; font-weight: 600; color: var(--accent); }
@@ -205,7 +223,6 @@ body { margin: 0; background: #fff; }
   :root { font-size: 11pt; }
   .screen-only, .screen-nav, .error-banner, .popup, .terms, .page-footer .hint { display: none !important; }
   .print-only { display: block; }
-  tr.print-only { display: table-row; }
   .layout { display: block; margin-top: 0.75rem; }
   .page-header { padding: 0 0 0.5rem; }
   .page-header h1 { font-size: 16pt; }
@@ -213,11 +230,13 @@ body { margin: 0; background: #fff; }
   .print-date { margin: 0.1rem 0 0; color: var(--muted); }
   .screen h2 { font-size: 13pt; margin: 0.25rem 0 0.5rem; }
   .benefits { max-width: none; }
-  .benefits th, .benefits td { padding: 0.15rem 0.4rem; }
+  div.benefit-row, .benefit-row > summary { padding: 0.1rem 0.4rem; }
+  .benefit-row > summary::before { content: none !important; }
+  div.benefit-row { padding-left: 0.4rem; }
   .badge { border: 1px solid var(--ink); background: none !important; color: var(--ink) !important; min-width: 4.5rem; padding: 0.05rem 0.4rem; }
-  .badge::after { content: none !important; }
-  tr.reason td { text-align: left; font-size: 9.5pt; color: var(--ink); padding: 0 0.4rem 0.35rem 1.5rem; border-bottom: 1px solid var(--line); }
-  tr.benefit.no th, tr.benefit.maybe th, tr.benefit.no td, tr.benefit.maybe td { border-bottom: none; }
+  .benefit-explanation { border: none !important; padding: 0 0.4rem 0.3rem 1.2rem; }
+  .benefit-explanation .path, .benefit-explanation .other, .benefit-explanation h3 { display: none; }
+  .benefit-explanation ul { margin: 0; padding-left: 0; list-style: none; font-size: 9.5pt; }
   .caution { max-width: none; background: none; padding: 0.3rem 0.6rem; font-size: 9.5pt; }
   .detail-section h3 { font-size: 10.5pt; }
   .detail-section li { font-size: 9.5pt; }

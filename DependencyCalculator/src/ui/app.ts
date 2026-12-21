@@ -27,7 +27,7 @@ export class App {
 
   constructor(private readonly root: HTMLElement) {
     this.popup = new Popup(root);
-    this.definitions = new DefinitionsView(this.popup, (text) => fillText(text, this.interview.caseDetails));
+    this.definitions = new DefinitionsView(this.popup, (text) => this.fill(text));
   }
 
   start(): void {
@@ -35,6 +35,8 @@ export class App {
     this.banner.hidden = true;
     this.root.prepend(this.header(), this.banner, h('div', { class: 'layout' }, this.screen, this.aside), this.footer());
     document.addEventListener('keydown', this.errors.guard((event: KeyboardEvent) => this.shortcut(event)));
+    window.addEventListener('beforeprint', this.errors.guard(() => this.beforePrint()));
+    window.addEventListener('afterprint', this.errors.guard(() => this.afterPrint()));
     this.errors.guard(() => this.render())();
   }
 
@@ -53,7 +55,11 @@ export class App {
 
   private tools(): ScreenTools {
     const details = this.interview.caseDetails;
-    return { details, actions: this.actions(), definitions: this.definitions, popup: this.popup, fill: (text) => fillText(text, details) };
+    return { details, actions: this.actions(), definitions: this.definitions, popup: this.popup, fill: (text) => this.fill(text) };
+  }
+
+  private fill(text: string): string {
+    return fillText(text, this.interview.caseDetails, this.interview.filingJointly);
   }
 
   /** Every action goes through the error handler, then redraws. */
@@ -67,13 +73,21 @@ export class App {
       change: run((fact: FactId) => this.interview.change(fact)),
       startOver: run(() => this.interview.startOver()),
       nextDependent: run(() => this.interview.nextDependent()),
-      print: this.errors.guard(() => this.print()),
+      print: this.errors.guard(() => window.print()),
     };
   }
 
-  private print(): void {
+  /** The printout dates itself and opens every explanation, however printing was started. */
+  private beforePrint(): void {
     this.printDate.textContent = `Prepared ${new Date().toLocaleDateString('en-US', { dateStyle: 'long' })}`;
-    window.print();
+    for (const row of this.screen.querySelectorAll('details')) {
+      row.dataset.wasOpen = String(row.open);
+      row.open = true;
+    }
+  }
+
+  private afterPrint(): void {
+    for (const row of this.screen.querySelectorAll('details')) row.open = row.dataset.wasOpen === 'true';
   }
 
   /** Number keys pick an answer (1 = first button); Y and N answer Yes/No questions. */

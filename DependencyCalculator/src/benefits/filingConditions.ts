@@ -1,6 +1,7 @@
 import { Citizenship } from '../model/choices';
 import type { AnswerReader } from '../model/answers';
 import { isChildOrStepchild, isChildStepchildOrFosterChild } from '../model/relationships';
+import { livedAllYear } from '../model/residency';
 import { fail, maybe, PASS, requireYes, type Condition } from './check';
 
 /** Conditions about the taxpayer's marriage, filing status and home. */
@@ -39,7 +40,7 @@ export const survivingSpouse: Condition = (a) => {
   if (isMarried(a)) return fail('You were married at the end of the year, so qualifying surviving spouse does not apply.');
   if (!a.yes('spouseDiedRecently')) return fail('This needs a spouse who died in {deathYears}, and no remarriage.');
   if (!isChildOrStepchild(a.value('relationship'))) return fail('This needs your child or stepchild, and {dep} is not.');
-  if (!a.yes('livedWithYouAllYear')) return fail('This needs {dep} to have lived with you all year.');
+  if (!livedAllYear(a.value('monthsWithYou'))) return fail('This needs {dep} to have lived with you all year.');
   return PASS;
 };
 
@@ -76,7 +77,7 @@ export const earnedIncomeCitizenship: Condition = (a) =>
 
 export const notQualifyingChildOfAnother: Condition = (a) => {
   if (!a.yes('tpCanBeClaimed')) return PASS;
-  return a.yes('tpIsQualifyingChildOfAnother') ? fail('You (or your spouse) are someone else\'s qualifying child.') : PASS;
+  return a.yes('tpIsQualifyingChildOfAnother') ? fail('{You} can be claimed as someone else\'s qualifying child.') : PASS;
 };
 
 export const notNonresidentForEducation: Condition = (a) => {

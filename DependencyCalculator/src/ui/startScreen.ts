@@ -17,7 +17,7 @@ export function startScreen(tools: ScreenTools, nextDependent: boolean): HTMLEle
   });
   const intro = nextDependent
     ? 'Your answers about yourself are kept. Enter the next dependent\'s name.'
-    : 'Answer one question at a time to see which tax benefits this person can qualify you for.';
+    : 'Answer one question at a time to see which tax benefits the possible dependent can qualify you for.';
   return h('section', { class: 'screen' }, h('h2', { text: nextDependent ? 'Next dependent' : 'Getting started', attrs: { tabindex: '-1' } }),
     h('p', { text: intro }), form);
 }

@@ -1,5 +1,6 @@
 import { isUnder13, isUnder17 } from '../model/ages';
 import { AgeBand, DependentCitizenship } from '../model/choices';
+import { livedOverHalfYear } from '../model/residency';
 import { allPass, fail, maybe, PASS, requireNo, requireYes, type Condition } from './check';
 import { filesJointly } from './filingConditions';
 
@@ -43,8 +44,8 @@ export const careAgeOrIncapable: Condition = (a) => {
 export const incapableOfSelfCare = requireYes(
   'incapableOfSelfCare', 'The care credit here needs {dep} to be unable to care for themselves.');
 
-export const livedWithYouOverHalfYear = requireYes(
-  'livedWithYouOverHalfYear', '{Dep} did not live with you for more than half the year.');
+export const livedWithYouOverHalfYear: Condition = (a) =>
+  livedOverHalfYear(a.value('monthsWithYou')) ? PASS : fail('{Dep} did not live with you for more than half the year.');
 
 export const noDrugConviction = requireNo('drugConviction', '{Dep} had a felony drug conviction.');
 

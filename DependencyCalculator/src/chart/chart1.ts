@@ -1,6 +1,8 @@
 import { isStudentAge, isUnder19 } from '../model/ages';
 import { Citizenship, DependentCitizenship, Relationship } from '../model/choices';
 import { fitsQualifyingChildList } from '../model/relationships';
+import { winsTiebreaker } from '../model/tiebreaker';
+import { livedOverHalfYear } from '../model/residency';
 import type { ChartBox } from './box';
 import { decide, jump, result } from './boxBuilders';
 
@@ -22,7 +24,7 @@ const page1: ChartBox[] = [
   decide('1.10', (a) => a.yes('youngerThanYou'), '1.13', '1.11'),
   decide('1.11', (a) => a.yes('disabled'),
     '1.13', { to: '1.8', because: '{Dep} does not meet the qualifying child age test and is not permanently and totally disabled.' }),
-  decide('1.13', (a) => a.yes('livedWithYouOverHalfYear'),
+  decide('1.13', (a) => livedOverHalfYear(a.value('monthsWithYou')),
     '1.15', { to: '1.14', because: '{Dep} did not live with you for more than half the year.' }),
   jump('1.8', '2.1'),
   result('1.9'),
@@ -33,7 +35,8 @@ const page1: ChartBox[] = [
 
 const page2: ChartBox[] = [
   decide('1.16', (a) => a.yes('qualifyingChildOfAnother'), '1.17', '1.25'),
-  decide('1.17', (a) => a.yes('winsTiebreaker'), '1.19', '1.18'),
+  decide('1.17', winsTiebreaker,
+    '1.19', { to: '1.18', because: 'Under the tiebreaker rules, someone else has the right to claim {dep}.' }),
   decide('1.18', (a) => a.yes('tiebreakerWinnerAgreed'), '1.22', '1.20'),
   decide('1.19', (a) => a.yes('letSomeoneElseClaim'),
     { to: '1.23', because: 'You let someone else in your household claim {dep}.' }, '1.25'),
@@ -45,7 +48,7 @@ const page2: ChartBox[] = [
   decide('1.25', (a) => a.yes('depFilesJointly'),
     { to: '1.28', because: '{Dep} is filing a joint return.' }, '1.26'),
   decide('1.26', (a) => a.yes('tpCanBeClaimed'),
-    { to: '1.27', because: 'Someone else can claim you (or your spouse) as a dependent.' }, '1.29'),
+    { to: '1.27', because: 'Someone else can claim {you} as a dependent.' }, '1.29'),
   decide('1.29', (a) => a.yes('parentsLivedApart'), '1.30', '1.34'),
   decide('1.30', (a) => a.yes('parentsFileSeparately'), '1.31', '1.34'),
   decide('1.31', (a) => a.yes('inParentsCustody'), '1.32', '1.34'),
@@ -82,7 +85,7 @@ const page3: ChartBox[] = [
   decide('1.50', (a) => a.yes('depFilesJointly'),
     { to: '1.53', because: '{Dep} is filing a joint return.' }, '1.51'),
   decide('1.51', (a) => a.yes('tpCanBeClaimed'),
-    { to: '1.53', because: 'Someone else can claim you (or your spouse) as a dependent.' }, '1.52'),
+    { to: '1.53', because: 'Someone else can claim {you} as a dependent.' }, '1.52'),
   decide('1.54', (a) => a.yes('depGaveOverHalfOwnSupport'),
     { to: '1.56', because: '{Dep} provided more than half of their own support.' }, '1.55', 'Chart 1 · Block C (Box 54)'),
   decide('1.57', (a) => a.yes('depGaveOverHalfOwnSupport'),

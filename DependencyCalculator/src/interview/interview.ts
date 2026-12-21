@@ -1,5 +1,6 @@
 import type { CaseDetails } from '../model/caseDetails';
 import { Answers } from '../model/answers';
+import { YES } from '../model/choices';
 import { factDefinition, type FactId } from '../model/factCatalog';
 import { DEFAULT_TAX_YEAR } from '../model/taxYear';
 import { QuestionState, ResultState, StartState, type InterviewState } from './interviewStates';
@@ -25,6 +26,11 @@ export class Interview {
 
   get caseDetails(): CaseDetails {
     return this.details;
+  }
+
+  /** Whether the taxpayer said they file jointly, so questions can say "you or your spouse". */
+  get filingJointly(): boolean {
+    return this.answers.valueOf('tpMarried') === YES && this.answers.valueOf('filingJointly') === YES;
   }
 
   answerFor(fact: FactId): string | undefined {

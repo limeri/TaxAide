@@ -83,14 +83,14 @@ export const TAXPAYER_FACTS = {
   tpCanBeClaimed: {
     about: 'taxpayer',
     summary: 'Someone can claim you',
-    prompt: 'Can anyone else claim you (or your spouse, if filing jointly) as a dependent?',
+    prompt: 'Can anyone else claim {you} as a dependent?',
     options: yesNo(),
     terms: ['anyOtherTaxpayer'],
   },
   tpIsQualifyingChildOfAnother: {
     about: 'taxpayer',
     summary: 'You are someone\'s qualifying child',
-    prompt: 'Are you (or your spouse, if filing jointly) someone else\'s qualifying child?',
+    prompt: 'Can {you} be claimed as someone else\'s qualifying child?',
     options: yesNo(),
     terms: ['anyOtherTaxpayer'],
   },

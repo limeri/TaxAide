@@ -1,19 +1,20 @@
 import { Relationship } from '../model/choices';
 import { fitsQualifyingRelativeList } from '../model/relationships';
+import { livedAllYear, livedOverHalfYear } from '../model/residency';
 import type { ChartBox } from './box';
 import { decide, jump, result } from './boxBuilders';
 
 /** Chart 2: Qualifying Relative (pages 4-5). Each entry matches the numbered box in the PDF. */
 
 const TOO_MUCH_INCOME = { to: '2.12', because: '{Dep}\'s gross income was not under {threshold}.' };
-const YOU_CAN_BE_CLAIMED = { to: '2.12', because: 'Someone else can claim you (or your spouse) as a dependent.' };
+const YOU_CAN_BE_CLAIMED = { to: '2.12', because: 'Someone else can claim {you} as a dependent.' };
 const FILES_JOINTLY = { to: '2.12', because: '{Dep} is filing a joint return.' };
 
 const page4: ChartBox[] = [
   decide('2.1', (a) => a.yes('qualifyingChildOfAnother'),
     { to: '2.2', because: '{Dep} is the qualifying child of another taxpayer.' }, '2.3'),
   decide('2.3', (a) => fitsQualifyingRelativeList(a.value('relationship')), '2.5', '2.4'),
-  decide('2.4', (a) => a.yes('livedWithYouAllYear'),
+  decide('2.4', (a) => livedAllYear(a.value('monthsWithYou')),
     '2.6', { to: '2.2', because: '{Dep} is not a close relative and did not live with you all year.' }),
   decide('2.5', (a) => a.yes('youGaveOverHalfSupport'), '2.8', '2.7'),
   decide('2.6', (a) => a.yes('youGaveOverHalfSupport'), '2.10', '2.7'),
@@ -39,7 +40,7 @@ const page4: ChartBox[] = [
 ];
 
 const page5: ChartBox[] = [
-  decide('2.22', (a) => a.yes('livedWithYouOverHalfYear'), '2.25', '2.23'),
+  decide('2.22', (a) => livedOverHalfYear(a.value('monthsWithYou')), '2.25', '2.23'),
   decide('2.23', (a) => a.is('relationship', Relationship.parent),
     '2.25', { to: '2.24', because: '{Dep} did not live with you for more than half the year and is not your parent.' }),
   result('2.24'),

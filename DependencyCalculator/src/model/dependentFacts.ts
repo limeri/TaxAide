@@ -45,7 +45,7 @@ export const DEPENDENT_FACTS = {
   relationship: {
     about: 'dependent',
     summary: 'Relationship to you',
-    prompt: 'How is {dep} related to you?',
+    prompt: 'How is {dep} related to {you}?',
     options: [
       { value: R.child, label: 'Son, daughter, stepchild or adopted child' },
       { value: R.fosterChild, label: 'Eligible foster child' },
@@ -91,7 +91,7 @@ export const DEPENDENT_FACTS = {
   youngerThanYou: {
     about: 'dependent',
     summary: 'Younger than you',
-    prompt: 'Was {dep} younger than you (or your spouse, if filing jointly)?',
+    prompt: 'Was {dep} younger than {you}?',
     options: yesNo(),
   },
   disabled: {
@@ -101,11 +101,21 @@ export const DEPENDENT_FACTS = {
     options: yesNo(),
     terms: ['disabled'],
   },
-  livedWithYouOverHalfYear: {
+  monthsWithYou: {
     about: 'dependent',
-    summary: 'Lived with you over half the year',
-    prompt: 'Not counting temporary absences, did {dep} live with you for more than half of {year}?',
-    options: yesNo(),
+    summary: 'Months lived with you',
+    prompt: 'How many months of {year} did {dep} live with you?',
+    details: [
+      'Count temporary absences, such as school, illness, business, vacation or military service, as time living with you.',
+      'If {dep} was born or died during the year and lived with you the whole time they were alive, choose 12 months.',
+      'If your relationship with {dep} breaks local law, choose 0 months.',
+    ],
+    options: [
+      { value: 'none', label: '0 months' },
+      { value: 'from1to6', label: '1 to 6 months' },
+      { value: 'from7to11', label: '7 to 11 months' },
+      { value: 'twelve', label: '12 months' },
+    ],
     terms: ['temporaryAbsence', 'birthDeath', 'missingChild'],
   },
   qualifyingChildOfAnother: {
@@ -116,14 +126,40 @@ export const DEPENDENT_FACTS = {
       'For example: not counting temporary absences, did {dep} also live for more than half the year with another ' +
         'close relative, such as a parent, grandparent, aunt, uncle or older brother or sister?',
       'Only count people who have to file a tax return.',
+      'If Yes, the next questions apply the tiebreaker rules to decide who can claim {dep}.',
     ],
     options: yesNo(),
     terms: ['anyOtherTaxpayer', 'tiebreaker'],
   },
-  winsTiebreaker: {
+  otherClaimantIsParent: {
     about: 'dependent',
-    summary: 'You win the tiebreaker',
-    prompt: 'Under the tiebreaker rules, would you win the right to claim {dep}?',
+    summary: 'Another possible claimant is a parent',
+    prompt: 'Could a parent of {dep} (other than you) also claim them as a qualifying child?',
+    options: yesNo(),
+    terms: ['tiebreaker'],
+  },
+  parentsFileTogether: {
+    about: 'dependent',
+    summary: 'Parents file one joint return',
+    prompt: 'Are you and {dep}\'s other parent filing one joint return together?',
+    options: yesNo(),
+    terms: ['tiebreaker'],
+  },
+  livedLongerWith: {
+    about: 'dependent',
+    summary: 'Lived longer with',
+    prompt: 'In {year}, did {dep} live longer with you or with the other parent?',
+    options: [
+      { value: 'withYou', label: 'Longer with you' },
+      { value: 'withOtherParent', label: 'Longer with the other parent' },
+      { value: 'same', label: 'The same amount of time' },
+    ],
+    terms: ['tiebreaker'],
+  },
+  agiHigherThanOtherParent: {
+    about: 'dependent',
+    summary: 'Your AGI is higher than the other parent\'s',
+    prompt: 'Is your AGI higher than the other parent\'s AGI?',
     options: yesNo(),
     terms: ['tiebreaker'],
   },
@@ -260,14 +296,6 @@ export const DEPENDENT_FACTS = {
     prompt: 'Do you have a Form 8332 (or a similar written statement) signed by the custodial parent, releasing the claim to {dep}?',
     options: yesNo(),
     terms: ['form8332', 'custodialParent'],
-  },
-  livedWithYouAllYear: {
-    about: 'dependent',
-    summary: 'Lived with you all year',
-    prompt: 'Not counting temporary absences, did {dep} live with you all year as a member of your household?',
-    details: ['Answer No if your relationship with {dep} breaks local law.'],
-    options: yesNo(),
-    terms: ['temporaryAbsence', 'birthDeath'],
   },
   youGaveOverHalfSupport: {
     about: 'dependent',

@@ -35,6 +35,6 @@ you rethink a design, not hard rules:
 
 ```
 npm run dev      # dev server on http://localhost:5173
-npm test         # all tests (~10 s)
+npm test         # all tests (about a minute)
 npm run build    # typecheck + dist/index.html
 ```

@@ -4,7 +4,7 @@ import type { BenefitVerdict } from '../benefits/verdicts';
 import type { ResultState } from '../interview/interviewStates';
 import type { PathStep } from '../interview/walk';
 import { button, h } from './dom';
-import { pathReasons, section, showBenefitDetails, VERDICT_WORD } from './benefitDetails';
+import { benefitExplanation, pathReasons, section, VERDICT_WORD } from './benefitDetails';
 import type { ScreenTools } from './screenTools';
 
 const CAUTION =
@@ -28,23 +28,40 @@ export function resultScreen(state: ResultState, tools: ScreenTools): HTMLElemen
 }
 
 function benefitTable(verdicts: readonly BenefitVerdict[], path: readonly PathStep[], tools: ScreenTools): HTMLElement {
-  const rows = verdicts.flatMap((verdict) => [benefitRow(verdict, path, tools), reasonRow(verdict, tools)]);
-  return h('table', { class: 'benefits' },
-    h('caption', { class: 'screen-only', text: 'Press a result for more information.' }),
-    h('tbody', {}, ...rows.filter((row): row is HTMLTableRowElement => row !== null)));
+  const rows = verdicts.map((verdict) =>
+    verdict.verdict === 'yes' ? yesRow(verdict) : explainedRow(verdict, path, tools));
+  const toggle = button('Show all explanations', () => toggleAll(list, toggle), 'button small screen-only');
+  const list = h('div', { class: 'benefit-list' }, ...rows);
+  return h('div', { class: 'benefits' },
+    h('div', { class: 'benefits-top screen-only' }, h('p', { class: 'hint', text: 'Press a NO or MAYBE to see why.' }), toggle),
+    list);
 }
 
-function benefitRow(verdict: BenefitVerdict, path: readonly PathStep[], tools: ScreenTools): HTMLTableRowElement {
-  const badge = button(VERDICT_WORD[verdict.verdict], () => showBenefitDetails(verdict, path, tools), `badge ${verdict.verdict}`);
-  badge.setAttribute('aria-label', `${benefitLabel(verdict.benefit)}: ${VERDICT_WORD[verdict.verdict]}. More information`);
-  return h('tr', { class: `benefit ${verdict.verdict}` }, h('th', { text: benefitLabel(verdict.benefit), attrs: { scope: 'row' } }), h('td', {}, badge));
+function yesRow(verdict: BenefitVerdict): HTMLElement {
+  return h('div', { class: 'benefit-row yes' }, benefitName(verdict), badge(verdict));
 }
 
-/** The printout shows each reason in full, since a pop-up can't be printed. */
-function reasonRow(verdict: BenefitVerdict, tools: ScreenTools): HTMLTableRowElement | null {
-  if (verdict.verdict === 'yes') return null;
-  const text = verdict.reasons.map((reason) => tools.fill(reason)).join(' ');
-  return h('tr', { class: 'reason print-only' }, h('td', { text, attrs: { colspan: '2' } }));
+/** A NO or MAYBE opens like a drop-down to show its whole explanation. */
+function explainedRow(verdict: BenefitVerdict, path: readonly PathStep[], tools: ScreenTools): HTMLElement {
+  return h('details', { class: `benefit-row ${verdict.verdict}` },
+    h('summary', {}, benefitName(verdict), badge(verdict)),
+    benefitExplanation(verdict, path, tools));
+}
+
+function benefitName(verdict: BenefitVerdict): HTMLElement {
+  return h('span', { class: 'benefit-name', text: benefitLabel(verdict.benefit) });
+}
+
+function badge(verdict: BenefitVerdict): HTMLElement {
+  return h('span', { class: `badge ${verdict.verdict}`, text: VERDICT_WORD[verdict.verdict] });
+}
+
+/** Opens every explanation, or closes them all when they are already open. */
+function toggleAll(list: HTMLElement, toggle: HTMLButtonElement): void {
+  const rows = [...list.querySelectorAll('details')];
+  const open = rows.some((row) => !row.open);
+  rows.forEach((row) => (row.open = open));
+  toggle.textContent = open ? 'Hide all explanations' : 'Show all explanations';
 }
 
 /** The decisions that led here, for the volunteer to check against the paper chart. */

@@ -27,6 +27,19 @@ export const AgeBand = {
   over23: 'over23',
 } as const;
 
+export const MonthsTogether = {
+  none: 'none',
+  from1to6: 'from1to6',
+  from7to11: 'from7to11',
+  twelve: 'twelve',
+} as const;
+
+export const LivedLonger = {
+  withYou: 'withYou',
+  withOtherParent: 'withOtherParent',
+  same: 'same',
+} as const;
+
 export const Relationship = {
   child: 'child',
   fosterChild: 'fosterChild',

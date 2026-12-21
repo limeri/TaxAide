@@ -5,7 +5,7 @@ const COLORADO_DEFAULT = {
   tpCitizenship: 'usCitizen', tpHasSsn: 'yes', tpMarried: 'yes', filingJointly: 'yes',
   spouseCitizenship: 'usCitizen', spouseHasSsn: 'yes', tpCanBeClaimed: 'no',
   depCitizenship: 'usCitizen', relationship: 'child', depAge: 'from1to12', youngerThanYou: 'yes',
-  livedWithYouOverHalfYear: 'yes', qualifyingChildOfAnother: 'no', depFilesJointly: 'no',
+  monthsWithYou: 'twelve', qualifyingChildOfAnother: 'no', depFilesJointly: 'no',
   parentsLivedApart: 'no', depGaveOverHalfOwnSupport: 'no', depHasSsn: 'yes', drugConviction: 'no',
 } as const;
 
@@ -36,7 +36,7 @@ describe('typical cases', () => {
   it('makes a parent who qualifies through Chart 2 a qualifying relative', () => {
     const result = runScenario({
       ...COLORADO_DEFAULT, relationship: 'parent', qualifyingChildOfAnother: 'no', youGaveOverHalfSupport: 'yes',
-      incomeUnderLimit: 'yes', livedWithYouOverHalfYear: 'no', incapableOfSelfCare: 'no',
+      incomeUnderLimit: 'yes', monthsWithYou: 'none', incapableOfSelfCare: 'no',
     });
     expect(result.walk.resultId).toBe('2.25');
     expect(verdictsOf(result).dependentRelative).toBe('yes');
@@ -48,8 +48,8 @@ describe('special cases', () => {
 
   it('sends someone who loses the tiebreaker to Block A, with medical a MAYBE for a parent', () => {
     const result = runScenario({
-      ...SINGLE, qualifyingChildOfAnother: 'yes', winsTiebreaker: 'no', tiebreakerWinnerAgreed: 'no',
-      noncustodialParent: 'no', youAreParent: 'yes',
+      ...SINGLE, qualifyingChildOfAnother: 'yes', youAreParent: 'yes', otherClaimantIsParent: 'yes', parentsFileTogether: 'no',
+      livedLongerWith: 'withOtherParent', tiebreakerWinnerAgreed: 'no', noncustodialParent: 'no',
     });
     expect(result.walk.resultId).toBe('1.38');
     const verdicts = verdictsOf(result);
@@ -60,7 +60,7 @@ describe('special cases', () => {
 
   it('lets a noncustodial parent with Form 8332 claim the child (Block B, box 52)', () => {
     const result = runScenario({
-      ...SINGLE, livedWithYouOverHalfYear: 'no', noncustodialParent: 'yes', parentsSeparated: 'yes',
+      ...SINGLE, monthsWithYou: 'none', noncustodialParent: 'yes', parentsSeparated: 'yes',
       parentsGaveHalfSupport: 'yes', inParentsCustody: 'yes', decreeLetsYouClaim: 'no', hasForm8332: 'yes',
     });
     expect(result.walk.resultId).toBe('1.52');
@@ -106,7 +106,7 @@ describe('special cases', () => {
 
   it('turns a friend who lived with you all year into a qualifying relative without HOH', () => {
     const result = runScenario({
-      ...SINGLE, relationship: 'other', livedWithYouAllYear: 'yes', youGaveOverHalfSupport: 'yes', incomeUnderLimit: 'yes',
+      ...SINGLE, relationship: 'other', monthsWithYou: 'twelve', youGaveOverHalfSupport: 'yes', incomeUnderLimit: 'yes',
       incapableOfSelfCare: 'no', depHasSsn: 'yes',
     });
     expect(result.walk.resultId).toBe('2.24');
@@ -143,5 +143,34 @@ describe('cases checked against the Colorado calculator (v9.01) on 12/21/2026', 
       childCare: 'no', medical: 'yes', childTaxCredit: 'no', otherDependents: 'yes', earnedIncome: 'no',
       lifetimeLearning: 'yes', americanOpportunity: 'yes',
     });
+  });
+});
+
+describe('tiebreaker (Chart 1, box 17)', () => {
+  const CONTESTED = { ...COLORADO_DEFAULT, qualifyingChildOfAnother: 'yes', letSomeoneElseClaim: 'no' } as const;
+  const boxAfter17 = (script: Record<string, string>) =>
+    runScenario({ ...CONTESTED, tiebreakerWinnerAgreed: 'no', noncustodialParent: 'no', ...script })
+      .walk.path.find((step) => step.boxId === '1.17')!.answer;
+
+  it('rule 1: a parent wins over a non-parent', () => {
+    expect(boxAfter17({ youAreParent: 'yes', otherClaimantIsParent: 'no' })).toBe(true);
+    expect(boxAfter17({ youAreParent: 'no', otherClaimantIsParent: 'yes' })).toBe(false);
+  });
+
+  it('rule 2: parents filing one joint return win', () => {
+    expect(boxAfter17({ youAreParent: 'yes', otherClaimantIsParent: 'yes', parentsFileTogether: 'yes' })).toBe(true);
+  });
+
+  it('rule 3: between parents, longer residency wins, then the higher AGI', () => {
+    const parents = { youAreParent: 'yes', otherClaimantIsParent: 'yes', parentsFileTogether: 'no' };
+    expect(boxAfter17({ ...parents, livedLongerWith: 'withYou' })).toBe(true);
+    expect(boxAfter17({ ...parents, livedLongerWith: 'withOtherParent' })).toBe(false);
+    expect(boxAfter17({ ...parents, livedLongerWith: 'same', agiHigherThanOtherParent: 'yes' })).toBe(true);
+    expect(boxAfter17({ ...parents, livedLongerWith: 'same', agiHigherThanOtherParent: 'no' })).toBe(false);
+  });
+
+  it('rule 4: with no parent involved, the highest AGI wins', () => {
+    expect(boxAfter17({ youAreParent: 'no', otherClaimantIsParent: 'no', agiHighest: 'yes' })).toBe(true);
+    expect(boxAfter17({ youAreParent: 'no', otherClaimantIsParent: 'no', agiHighest: 'no' })).toBe(false);
   });
 });
