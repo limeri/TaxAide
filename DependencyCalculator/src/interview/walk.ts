@@ -2,6 +2,8 @@ import type { BoxId } from '../chart/box';
 import type { BenefitVerdict } from '../benefits/verdicts';
 import type { FactId } from '../model/factCatalog';
 
+/** What one walk through the charts found: the next question to ask, or the finished result. */
+
 /** Which part of the interview a question belongs to, and the label shown above it. */
 export interface QuestionContext {
   readonly section: 'taxpayer' | 'chart' | 'followUp';
@@ -42,4 +44,5 @@ export interface DoneWalk {
   readonly answers: AnswerList;
 }
 
+/** Either kind of walk. */
 export type Walk = AskWalk | DoneWalk;

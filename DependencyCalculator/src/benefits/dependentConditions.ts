@@ -5,15 +5,18 @@ import { livedOverHalfYear } from '../model/residency';
 import { allPass, fail, maybe, PASS, requireNo, requireYes, type Condition } from './check';
 import { filesJointly } from './filingConditions';
 
-/** Conditions about the dependent and ID numbers. */
+/** Conditions about the dependent and ID numbers. Each follows the Condition contract (check.ts). */
 
+/** You have an SSN valid for employment. */
 export const yourSsn = requireYes('tpHasSsn', 'You do not have an SSN valid for employment.');
 
+/** On a joint return, your spouse has an SSN valid for employment. */
 export const spouseSsnIfJoint: Condition = (a) => {
   if (!filesJointly(a)) return PASS;
   return a.yes('spouseHasSsn') ? PASS : fail('Your spouse does not have an SSN valid for employment.');
 };
 
+/** You, or your spouse on a joint return, have an SSN valid for employment. */
 export const yourOrSpouseSsn: Condition = (a) => {
   if (a.yes('tpHasSsn')) return PASS;
   if (filesJointly(a) && a.yes('spouseHasSsn')) return PASS;
@@ -22,15 +25,19 @@ export const yourOrSpouseSsn: Condition = (a) => {
     : 'You do not have an SSN valid for employment.');
 };
 
+/** The dependent has an SSN valid for employment. */
 export const dependentSsn = requireYes('depHasSsn', '{Dep} does not have an SSN valid for employment.');
 
+/** The dependent was not married (worked out as not married at 13 or younger). */
 export const dependentNotMarried: Condition = (a) => (dependentMarried(a) ? fail('{Dep} was married.') : PASS);
 
+/** The dependent is a U.S. citizen, national or resident, not a resident of Canada or Mexico. */
 export const dependentUsPerson: Condition = (a) =>
   a.is('depCitizenship', DependentCitizenship.canadaMexico)
     ? fail('{Dep} must be a U.S. citizen, U.S. national or U.S. resident, not a resident of Canada or Mexico.')
     : PASS;
 
+/** The dependent was under 17 at the end of the year. */
 export const under17: Condition = (a) =>
   isUnder17(a.value('depAge')) ? PASS : fail('{Dep} was 17 or older at the end of the year.');
 
@@ -42,17 +49,21 @@ export const careAgeOrNeedsCare: Condition = (a) => {
   return fail('The care credit is only for a child under 13 or someone not able to care for themselves.');
 };
 
+/** The dependent is not able to care for themselves. */
 export const careNeeded = requireNo(
   'ableToCareForSelf', 'The care credit here needs {dep} to be not able to care for themselves.');
 
+/** The dependent lived with you for more than half the year. */
 export const livedWithYouOverHalfYear: Condition = (a) =>
   livedOverHalfYear(monthsWithYou(a)) ? PASS : fail('{Dep} did not live with you for more than half the year.');
 
+/** American Opportunity Credit: the dependent has no felony drug conviction. */
 export const noDrugConviction = requireNo('drugConviction', '{Dep} had a felony drug conviction.');
 
 /** CTC's own tests, after the U.S. person test. */
 const CTC_TESTS: readonly Condition[] = [under17, yourOrSpouseSsn, dependentSsn];
 
+/** All the Child Tax Credit's conditions. */
 export const CHILD_TAX_CREDIT: readonly Condition[] = [dependentUsPerson, ...CTC_TESTS];
 
 /** The chart's "ODC if the child is over 16 or does not have a valid SSN": ODC only when CTC fails. */

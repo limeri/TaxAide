@@ -1,5 +1,8 @@
 import type { AnswerReader } from '../model/answers';
 
+/** The kinds of chart box and how each one decides where the walk goes next. */
+
+/** A box's id: "chart.box", such as "1.16" for Chart 1, box 16. */
 export type BoxId = string;
 
 /** What a box decided: move to another box, or stop at a result. */
@@ -12,6 +15,12 @@ export interface ChartBox {
   readonly id: BoxId;
   /** How the box is named on screen, such as "Chart 1 · Box 16". */
   readonly label: string;
+  /**
+   * Decides where the walk goes from this box.
+   * @param answers - Reads the answers the box's test needs.
+   * @returns The next box to go to, or the result to stop at.
+   * @throws {NeedsAnswer} When the box's test needs an answer not given yet.
+   */
   step(answers: AnswerReader): Step;
   /** The boxes this one can lead to, for checking the chart is complete. */
   targets(): readonly BoxId[];
@@ -33,6 +42,12 @@ export class DecisionBox implements ChartBox {
     private readonly no: Branch,
   ) {}
 
+  /**
+   * Runs the box's test and follows the Yes or No arrow.
+   * @param answers - Reads the answers the test needs.
+   * @returns A step to the chosen box, with the test's answer and the arrow's reason.
+   * @throws {NeedsAnswer} When the test needs an answer not given yet.
+   */
   step(answers: AnswerReader): Step {
     const passed = this.test(answers);
     const branch = passed ? this.yes : this.no;
@@ -48,6 +63,10 @@ export class DecisionBox implements ChartBox {
 export class JumpBox implements ChartBox {
   constructor(readonly id: BoxId, readonly label: string, private readonly to: BoxId) {}
 
+  /**
+   * Follows the box's one arrow.
+   * @returns A step to the box it points at.
+   */
   step(): Step {
     return { kind: 'go', to: this.to };
   }
@@ -61,6 +80,10 @@ export class JumpBox implements ChartBox {
 export class ResultBox implements ChartBox {
   constructor(readonly id: BoxId, readonly label: string) {}
 
+  /**
+   * Stops the walk here.
+   * @returns A finish step naming this result box.
+   */
   step(): Step {
     return { kind: 'finish', result: this.id };
   }

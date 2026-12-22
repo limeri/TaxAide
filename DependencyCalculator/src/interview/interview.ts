@@ -28,7 +28,10 @@ export class Interview {
     return this.details;
   }
 
-  /** Whether the taxpayer said they file jointly, so questions can say "you or your spouse". */
+  /**
+   * Whether the taxpayer said they file jointly, so questions can say "you or your spouse".
+   * @returns True on a joint return; false until both answers are given.
+   */
   get filingJointly(): boolean {
     return this.answers.valueOf('tpMarried') === YES && this.answers.valueOf('filingJointly') === YES;
   }
@@ -37,12 +40,22 @@ export class Interview {
     return this.answers.valueOf(fact);
   }
 
-  /** Leaves the start screen with the tax year and names, and goes to the next unanswered question. */
+  /**
+   * Leaves the start screen with the tax year and names, and goes to the next unanswered question.
+   * @param details - The tax year and names from the start screen.
+   * @throws {ChartError} When the chart tables are broken (a programming mistake).
+   */
   begin(details: CaseDetails): void {
     this.details = details;
     this.advance();
   }
 
+  /**
+   * Records the answer to the question on screen and moves on.
+   * @param value - The chosen option's value.
+   * @throws {Error} When no question is waiting for an answer.
+   * @throws {ChartError} When the chart tables are broken (a programming mistake).
+   */
   answer(value: string): void {
     if (!(this.current instanceof QuestionState)) throw new Error('There is no question waiting for an answer. Press Start Over.');
     const fact = this.current.walk.fact;
@@ -51,7 +64,10 @@ export class Interview {
     this.advance();
   }
 
-  /** Takes back the latest answer, or returns to the start screen when there is none. */
+  /**
+   * Takes back the latest answer, or returns to the start screen when there is none.
+   * @throws {ChartError} When the chart tables are broken (a programming mistake).
+   */
   back(): void {
     const last = this.history.pop();
     if (last) this.takeBack(last);
@@ -59,13 +75,18 @@ export class Interview {
     else this.current = new StartState();
   }
 
-  /** Asks one earlier question again; later answers are kept and reused where they still apply. */
+  /**
+   * Asks one earlier question again; later answers are kept and reused where they still apply.
+   * @param fact - The question to ask again.
+   * @throws {ChartError} When the chart tables are broken (a programming mistake).
+   */
   change(fact: FactId): void {
     this.takeBack(fact);
     this.history = this.history.filter((f) => f !== fact);
     this.advance();
   }
 
+  /** Clears every answer and name (keeping the tax year) and returns to the start screen. */
   startOver(): void {
     this.answers.clear();
     this.earlier.clear();
@@ -83,12 +104,20 @@ export class Interview {
     this.current = new StartState();
   }
 
+  /**
+   * Removes one answer, remembering it so the question shows it as the earlier choice.
+   * @param fact - The question whose answer is taken back.
+   */
   private takeBack(fact: FactId): void {
     const value = this.answers.valueOf(fact);
     if (value !== undefined) this.earlier.set(fact, value);
     this.answers.remove(fact);
   }
 
+  /**
+   * Walks the charts from the top with the current answers and moves to the next question or the result.
+   * @throws {ChartError} When the chart tables are broken (a programming mistake).
+   */
   private advance(): void {
     const walk = this.walker.walk(this.answers);
     this.current = walk.kind === 'ask' ? new QuestionState(walk, this.earlier.get(walk.fact)) : new ResultState(walk);

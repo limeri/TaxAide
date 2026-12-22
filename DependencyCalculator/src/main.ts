@@ -1,3 +1,4 @@
+/** The page's entry point: loads the styles and starts the app in the page's #app element. */
 import './ui/styles.css';
 import { App } from './ui/app';
 

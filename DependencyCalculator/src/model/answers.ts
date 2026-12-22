@@ -51,7 +51,12 @@ export class AnswerReader {
 
   constructor(private readonly answers: Answers) {}
 
-  /** The answer for a fact; throws NeedsAnswer when it hasn't been answered yet. */
+  /**
+   * Reads one answer and notes that the walk used it.
+   * @param id - The fact to read.
+   * @returns The answer's value, such as 'yes' or 'from7to11'.
+   * @throws {NeedsAnswer} When the fact hasn't been answered yet, so the walker asks it.
+   */
   value(id: FactId): string {
     const value = this.answers.valueOf(id);
     if (value === undefined) throw new NeedsAnswer(id);
@@ -59,27 +64,55 @@ export class AnswerReader {
     return value;
   }
 
-  /** The answer if one was given, without asking for it; for questions that only matter sometimes. */
+  /**
+   * Reads an answer only if one was given, without asking for it; for questions that only matter sometimes.
+   * @param id - The fact to read.
+   * @returns The answer's value, or undefined when it hasn't been answered.
+   */
   known(id: FactId): string | undefined {
     return this.answers.has(id) ? this.value(id) : undefined;
   }
 
+  /**
+   * Reads a Yes/No answer.
+   * @param id - The fact to read.
+   * @returns True when the answer is Yes.
+   * @throws {NeedsAnswer} When the fact hasn't been answered yet.
+   */
   yes(id: FactId): boolean {
     return this.value(id) === YES;
   }
 
-  /** Records a Yes/No answer worked out from earlier answers, without asking it, and returns it. */
+  /**
+   * Records a Yes/No answer worked out from earlier answers, without asking it.
+   * @param id - The fact the answer is for.
+   * @param yes - The worked-out answer.
+   * @returns The same answer, so a caller can return it directly.
+   */
   inferYes(id: FactId, yes: boolean): boolean {
     return this.infer(id, yes ? YES : NO) === YES;
   }
 
-  /** Records an answer worked out from earlier answers, without asking it, and returns it. */
+  /**
+   * Records an answer worked out from earlier answers, without asking it. An answer the person
+   * actually gave is never marked as worked out.
+   * @param id - The fact the answer is for.
+   * @param value - The worked-out answer's value.
+   * @returns The same value, so a caller can return it directly.
+   */
   infer(id: FactId, value: string): string {
     if (!this.factsUsed.includes(id)) this.factsUsed.push(id);
     if (!this.answers.has(id)) this.workedOut.set(id, value);
     return value;
   }
 
+  /**
+   * Checks whether an answer is one particular choice.
+   * @param id - The fact to read.
+   * @param choice - The value to compare with, such as Relationship.spouse.
+   * @returns True when the answer is that choice.
+   * @throws {NeedsAnswer} When the fact hasn't been answered yet.
+   */
   is(id: FactId, choice: string): boolean {
     return this.value(id) === choice;
   }
@@ -89,7 +122,10 @@ export class AnswerReader {
     return this.factsUsed;
   }
 
-  /** The facts that were asked (not worked out). */
+  /**
+   * Lists the facts that were asked, leaving out the worked-out ones.
+   * @returns The asked facts, in the order the walk needed them.
+   */
   used(): readonly FactId[] {
     return this.factsUsed.filter((id) => !this.workedOut.has(id));
   }

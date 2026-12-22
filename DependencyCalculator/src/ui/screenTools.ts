@@ -20,11 +20,23 @@ export interface ScreenTools {
   readonly actions: InterviewActions;
   readonly definitions: DefinitionsView;
   readonly popup: Popup;
-  /** Fills {dep}, {year} and the other placeholders. */
+  /**
+   * Fills {dep}, {year} and the other placeholders.
+   * @param text - Text with placeholders.
+   * @returns The filled-in text.
+   * @throws {Error} When the tax year isn't supported (the start screen offers only supported years).
+   */
   fill(text: string): string;
 }
 
-/** The button label for an answer, as shown in the "Your answers" list and the printout. */
+/**
+ * Finds the button label for an answer, as shown in the "Your answers" list and the printout.
+ * @param fact - The question.
+ * @param value - The answer's value.
+ * @param tools - Fills placeholders in the label.
+ * @returns The label, or the raw value if no option matches.
+ * @throws {Error} When the tax year isn't supported, from filling text placeholders.
+ */
 export function answerLabel(fact: FactId, value: string, tools: ScreenTools): string {
   const option = factDefinition(fact).options.find((o) => o.value === value);
   return tools.fill(option?.label ?? value);

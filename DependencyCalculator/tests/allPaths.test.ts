@@ -19,8 +19,14 @@ const PROFILES: Record<string, Partial<Record<FactId, string>>> = {
 };
 
 /**
- * Answers every question every possible way (depth first) and checks each route ends at a result,
- * with no errors, no question asked twice, and an explanation for every benefit that isn't YES.
+ * Answers every question every possible way (depth first). Each finished route is handed to visit, which
+ * checks it ends at a result with an explanation for every benefit that isn't YES.
+ * @param visit - Checks one finished route.
+ * @param asked - Receives every question asked or worked out on some route.
+ * @param profile - Taxpayer answers to hold fixed; empty answers the taxpayer questions every way too.
+ * @returns How many routes were explored.
+ * @throws {Error} When a question is asked twice on one route.
+ * @throws {ChartError} When the chart tables are broken.
  */
 function exploreAll(visit: (done: DoneWalk) => void, asked: Set<FactId>, profile: Partial<Record<FactId, string>> = {}): number {
   const walker = new PathWalker();
@@ -28,6 +34,7 @@ function exploreAll(visit: (done: DoneWalk) => void, asked: Set<FactId>, profile
   for (const [fact, value] of Object.entries(profile)) answers.set(fact as FactId, value!);
   for (const fact of Object.keys(profile) as FactId[]) asked.add(fact);
   let routes = 0;
+  // Tries every answer to the next question, then backs it out; seen is the route's questions so far.
   const explore = (depth: number, seen: FactId[]) => {
     const walk = walker.walk(answers);
     for (const fact of walk.answers.inferred.keys()) asked.add(fact);
@@ -48,6 +55,7 @@ describe('every route through the calculator', () => {
   const reachedResults = new Set<string>();
   const asked = new Set<FactId>();
   const problems: string[] = [];
+  // Records each route's result box and any benefit missing or left unexplained.
   const check = (done: DoneWalk) => {
     reachedResults.add(done.resultId);
     if (done.verdicts.length !== 11) problems.push(`${done.resultId}: ${done.verdicts.length} benefits`);

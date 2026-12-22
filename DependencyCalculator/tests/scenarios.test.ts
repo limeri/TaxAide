@@ -149,6 +149,7 @@ describe('cases checked against the Colorado calculator (v9.01) on 12/21/2026', 
 describe('tiebreaker (Chart 1, box 17)', () => {
   const CONTESTED = { ...COLORADO_DEFAULT, qualifyingChildOfAnother: 'yes', letSomeoneElseClaim: 'no' } as const;
   const GRANDCHILD = { relationship: 'grandchild', agiHighest: 'no' } as const;
+  // Runs a contested case and returns box 17's answer: true when you win the tiebreaker.
   const boxAfter17 = (script: Record<string, string>) =>
     runScenario({ ...CONTESTED, tiebreakerWinnerAgreed: 'no', noncustodialParent: 'no', ...script })
       .walk.path.find((step) => step.boxId === '1.17')!.answer;
@@ -187,6 +188,7 @@ describe('young dependents', () => {
 });
 
 describe('questions earlier answers already settle', () => {
+  // Runs the default family with changes and returns the questions actually asked.
   const askedFor = (script: Record<string, string>) => runScenario({ ...COLORADO_DEFAULT, ...script }).walk.answers.used;
 
   it('does not ask whether a child, stepchild or grandchild is older than you', () => {

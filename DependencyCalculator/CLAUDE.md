@@ -25,6 +25,18 @@ you rethink a design, not hard rules:
 - **Conditionals high, helpers flat.** Design top-down: public, high-level methods make the decisions, and their
   helpers do one simple job with little or no branching. Use patterns such as Strategy, State, Factory, or an
   ordered list of small rules to isolate big decisions.
+- **Documentation.** Every class, interface and module starts with a doc comment saying what it is. Every method
+  and function, private ones included, has a TSDoc comment giving:
+  - its purpose, in a sentence;
+  - each input (`@param`);
+  - its output (`@returns`), unless it returns nothing;
+  - each error it can throw (`@throws`), including the `NeedsAnswer` signal when it reads an answer that may not
+    be given yet. Leave `@throws` out only when nothing can be thrown.
+
+  Trivial methods, such as getters and setters that only read, store or pass on a value, need no doc comment.
+  A function that follows a documented contract, such as a benefit `Condition` (`src/benefits/check.ts`), states
+  only its purpose; the contract gives its input, output and errors.
+  Data tables (questions, glossary, chart boxes, result tables) need only the comment at the top.
 - **Errors.**
   - Say what went wrong and how to recover, and keep a traceback for debugging.
   - Handle errors the same way everywhere, through one central handler (`src/ui/errorReporter.ts`),

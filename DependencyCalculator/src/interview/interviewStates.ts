@@ -19,4 +19,5 @@ export class ResultState {
   constructor(readonly walk: DoneWalk) {}
 }
 
+/** Any of the three screens. */
 export type InterviewState = StartState | QuestionState | ResultState;

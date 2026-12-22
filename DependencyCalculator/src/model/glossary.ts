@@ -2,6 +2,8 @@
  * Plain-language definitions of the terms the questions and results use,
  * condensed from the Helpful Definitions on pages 6-8 of the resource tool.
  */
+
+/** One glossary entry: the term and its plain-language definition. */
 export interface Definition {
   readonly term: string;
   readonly text: readonly string[];
@@ -167,9 +169,13 @@ export const GLOSSARY = {
   },
 } as const satisfies Record<string, Definition>;
 
+/** The id of one term in the glossary. */
 export type TermId = keyof typeof GLOSSARY;
 
-/** All terms in alphabetical order, for the Definitions list. */
+/**
+ * Lists every term in alphabetical order, for the Definitions list.
+ * @returns The term ids, sorted by each term's name.
+ */
 export function allTermIds(): TermId[] {
   return (Object.keys(GLOSSARY) as TermId[]).sort((a, b) =>
     GLOSSARY[a].term.localeCompare(GLOSSARY[b].term),

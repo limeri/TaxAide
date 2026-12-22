@@ -2,7 +2,12 @@ import { SUPPORTED_TAX_YEARS } from '../model/taxYear';
 import { h } from './dom';
 import type { ScreenTools } from './screenTools';
 
-/** The first screen: tax year and names. With taxpayer answers kept, it starts the next dependent. */
+/**
+ * Builds the first screen: tax year and names. With taxpayer answers kept, it starts the next dependent.
+ * @param tools - The case details to fill in, and the begin action.
+ * @param nextDependent - Whether taxpayer answers are kept from an earlier dependent.
+ * @returns The screen.
+ */
 export function startScreen(tools: ScreenTools, nextDependent: boolean): HTMLElement {
   const year = yearSelect(tools.details.taxYear);
   const taxpayer = textField('taxpayer-name', 'Taxpayer / spouse name', tools.details.taxpayerName);
@@ -22,6 +27,11 @@ export function startScreen(tools: ScreenTools, nextDependent: boolean): HTMLEle
     h('p', { text: intro }), form);
 }
 
+/**
+ * Builds the tax year drop-down.
+ * @param selected - The year to show as chosen.
+ * @returns The drop-down.
+ */
 function yearSelect(selected: number): HTMLSelectElement {
   const select = h('select', { attrs: { id: 'tax-year' } });
   for (const year of SUPPORTED_TAX_YEARS) {
@@ -32,12 +42,26 @@ function yearSelect(selected: number): HTMLSelectElement {
   return select;
 }
 
+/**
+ * Builds a labelled text box.
+ * @param id - The text box's id.
+ * @param label - Its label.
+ * @param value - Its starting text.
+ * @returns The labelled row, and the text box itself to read later.
+ */
 function textField(id: string, label: string, value: string): { row: HTMLElement; input: HTMLInputElement } {
   const input = h('input', { attrs: { id, type: 'text', autocomplete: 'off' } });
   input.value = value;
   return { row: labelled(id, label, input), input };
 }
 
+/**
+ * Puts a label above a control.
+ * @param id - The control's id, for the label.
+ * @param label - The label's text.
+ * @param control - The control.
+ * @returns The row holding both.
+ */
 function labelled(id: string, label: string, control: HTMLElement): HTMLElement {
   return h('div', { class: 'field' }, h('label', { text: label, attrs: { for: id } }), control);
 }

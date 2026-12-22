@@ -5,7 +5,13 @@ import type { AnswerOption, FactDefinition } from '../model/factDefinition';
 import { button, h } from './dom';
 import type { ScreenTools } from './screenTools';
 
-/** One question: the prompt, any notes, one button per answer, and the definitions it uses. */
+/**
+ * Builds one question's screen: the prompt, any notes, one button per answer, and the definitions it uses.
+ * @param state - The question to show, and the earlier answer if it is asked again.
+ * @param tools - Fills text and runs the answer, Back and Start over actions.
+ * @returns The screen.
+ * @throws {Error} When the tax year isn't supported, from filling text placeholders.
+ */
 export function questionScreen(state: QuestionState, tools: ScreenTools): HTMLElement {
   const fact = factDefinition(state.walk.fact);
   return h('section', { class: 'screen question' },
@@ -18,11 +24,26 @@ export function questionScreen(state: QuestionState, tools: ScreenTools): HTMLEl
     h('nav', { class: 'screen-nav' }, button('Back', tools.actions.back), button('Start over', tools.actions.startOver)));
 }
 
+/**
+ * Builds the bullet list of notes under a question.
+ * @param fact - The question.
+ * @param tools - Fills placeholders in the notes.
+ * @returns The list, or null when the question has no notes.
+ * @throws {Error} When the tax year isn't supported, from filling text placeholders.
+ */
 function detailsList(fact: FactDefinition, tools: ScreenTools): HTMLElement | null {
   if (!fact.details?.length) return null;
   return h('ul', { class: 'details' }, ...fact.details.map((line) => h('li', { text: tools.fill(line) })));
 }
 
+/**
+ * Builds one button per answer, marking the earlier answer and numbering them for the keyboard shortcuts.
+ * @param options - The answers.
+ * @param previous - The earlier answer, if the question is asked again.
+ * @param tools - Fills placeholders and runs the answer action.
+ * @returns The row of buttons.
+ * @throws {Error} When the tax year isn't supported, from filling text placeholders.
+ */
 function optionButtons(options: readonly AnswerOption[], previous: string | undefined, tools: ScreenTools): HTMLElement {
   const buttons = options.map((option, index) => {
     const earlier = option.value === previous;
@@ -34,7 +55,12 @@ function optionButtons(options: readonly AnswerOption[], previous: string | unde
   return h('div', { class: options.length === 2 ? 'options two' : 'options many' }, ...buttons);
 }
 
-/** Lets the volunteer type a birth date instead of working out the age band. */
+/**
+ * Builds the birth-date box that answers the age question for the volunteer.
+ * Pressing its button with no date, or a date after the tax year, shows an error through the handler.
+ * @param tools - The tax year and the answer action.
+ * @returns The birth-date row.
+ */
 function birthDateHelper(tools: ScreenTools): HTMLElement {
   const input = h('input', { attrs: { type: 'date', id: 'birth-date' } });
   const use = button('Use this birth date', () => {

@@ -1,12 +1,17 @@
 import { Interview } from '../src/interview/interview';
 import { QuestionState, ResultState, StartState } from '../src/interview/interviewStates';
 
+/**
+ * Starts an interview past the start screen.
+ * @returns The interview, on its first question.
+ */
 function started(): Interview {
   const interview = new Interview();
   interview.begin({ taxYear: 2026, taxpayerName: 'Pat', dependentName: 'Sam' });
   return interview;
 }
 
+/** The question on screen; only for an interview known to be on a question. */
 const question = (interview: Interview) => (interview.state as QuestionState).walk.fact;
 
 describe('moving around the interview', () => {

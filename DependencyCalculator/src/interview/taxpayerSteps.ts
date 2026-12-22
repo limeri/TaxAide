@@ -8,6 +8,7 @@ interface TaxpayerStep {
   readonly askWhen: (answers: Answers) => boolean;
 }
 
+/** Small tests on the answers given so far that decide which taxpayer questions apply; none asks a question. */
 const said = (answers: Answers, id: FactId) => answers.valueOf(id) === YES;
 const always = () => true;
 const married = (a: Answers) => said(a, 'tpMarried');
@@ -30,7 +31,11 @@ const STEPS: readonly TaxpayerStep[] = [
   { fact: 'paidOverHalfHomeCost', askWhen: (a) => !joint(a) },
 ];
 
-/** The taxpayer facts that apply to these answers, in order. Stops at the first one not answered yet. */
+/**
+ * Lists the taxpayer questions that apply to these answers, in order, stopping at the first one not answered yet.
+ * @param answers - The answers given so far.
+ * @returns The questions that apply, up to and including the first unanswered one.
+ */
 function applicableSteps(answers: Answers): FactId[] {
   const facts: FactId[] = [];
   for (const step of STEPS) {
@@ -41,12 +46,20 @@ function applicableSteps(answers: Answers): FactId[] {
   return facts;
 }
 
-/** The next taxpayer question to ask, or undefined once they are all answered. */
+/**
+ * Finds the next taxpayer question to ask.
+ * @param answers - The answers given so far.
+ * @returns The question, or undefined once every one that applies is answered.
+ */
 export function nextTaxpayerQuestion(answers: Answers): FactId | undefined {
   return applicableSteps(answers).find((fact) => !answers.has(fact));
 }
 
-/** The taxpayer facts that were answered and apply, for the "Your answers" list. */
+/**
+ * Lists the taxpayer questions that were answered and still apply, for the "Your answers" list.
+ * @param answers - The answers given so far.
+ * @returns Those questions, in the order asked.
+ */
 export function taxpayerFactsUsed(answers: Answers): FactId[] {
   return applicableSteps(answers).filter((fact) => answers.has(fact));
 }

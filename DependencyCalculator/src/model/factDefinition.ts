@@ -23,7 +23,14 @@ export interface FactDefinition {
   readonly birthDateHelper?: boolean;
 }
 
-/** The usual Yes / No pair, with optional longer labels. */
+/** What a question is: its answer buttons and text, and whether it is about the taxpayer or the dependent. */
+
+/**
+ * Makes the usual Yes / No pair of answer buttons.
+ * @param yesLabel - The Yes button's label.
+ * @param noLabel - The No button's label.
+ * @returns The two options, Yes first.
+ */
 export function yesNo(yesLabel = 'Yes', noLabel = 'No'): readonly AnswerOption[] {
   return [
     { value: YES, label: yesLabel },

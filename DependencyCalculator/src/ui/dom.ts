@@ -1,7 +1,9 @@
 /** A small helper for building page elements without a framework. */
 
+/** Something h() can put inside an element; null, undefined and false are skipped. */
 type Child = Node | string | null | undefined | false;
 
+/** The settings h() can give a new element. */
 export interface ElementProps {
   readonly class?: string;
   readonly text?: string;
@@ -9,6 +11,13 @@ export interface ElementProps {
   readonly onClick?: (event: Event) => void;
 }
 
+/**
+ * Builds a page element.
+ * @param tag - The element's tag name, such as 'div'.
+ * @param props - Its class, text, attributes and click handler.
+ * @param children - Elements and text to put inside it, in order; empty ones are skipped.
+ * @returns The new element.
+ */
 export function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props: ElementProps = {},
@@ -23,6 +32,13 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+/**
+ * Builds a button that does not submit forms.
+ * @param label - The button's text.
+ * @param onClick - What pressing it does.
+ * @param className - Its CSS class.
+ * @returns The new button.
+ */
 export function button(label: string, onClick: () => void, className = 'button'): HTMLButtonElement {
   return h('button', { class: className, text: label, attrs: { type: 'button' }, onClick: () => onClick() });
 }

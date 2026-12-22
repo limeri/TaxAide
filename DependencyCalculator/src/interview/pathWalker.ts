@@ -23,6 +23,12 @@ type ChartStop =
 export class PathWalker {
   constructor(private readonly chart: Chart = QUALIFYING_CHART) {}
 
+  /**
+   * Works out the next step from the answers given so far.
+   * @param answers - Every answer given so far.
+   * @returns The next question to ask, or the finished result with all 11 benefits.
+   * @throws {ChartError} When the chart tables are broken (a programming mistake).
+   */
   walk(answers: Answers): Walk {
     const taxpayerFact = nextTaxpayerQuestion(answers);
     if (taxpayerFact) return { kind: 'ask', fact: taxpayerFact, context: ABOUT_YOU, path: [], answers: askedOnly(taxpayerFactsUsed(answers)) };
@@ -38,7 +44,13 @@ export class PathWalker {
     return { kind: 'done', resultId: stop.box.id, resultLabel: stop.box.label, verdicts, path, answers: used() };
   }
 
-  /** Follows the arrows from Chart 1, box 1, recording each decision, until a result or a missing answer. */
+  /**
+   * Follows the arrows from Chart 1, box 1, recording each decision, until a result or a missing answer.
+   * @param reader - Reads the answers and notes which ones were used.
+   * @param path - Receives each decision box passed through, in order.
+   * @returns The result box reached, or the box and question that need an answer.
+   * @throws {ChartError} When an arrow points at a missing box, or the arrows loop.
+   */
   private followChart(reader: AnswerReader, path: PathStep[]): ChartStop {
     let box = this.chart.box(Chart.START);
     for (let count = 0; count < MAX_BOXES; count++) {
@@ -52,7 +64,12 @@ export class PathWalker {
   }
 }
 
-/** Runs a read that may need an unanswered fact, returning the NeedsAnswer signal instead of throwing it. */
+/**
+ * Runs a read that may need an unanswered fact, returning the NeedsAnswer signal instead of throwing it.
+ * @param read - The code that reads answers.
+ * @returns What the read returned, or the NeedsAnswer signal.
+ * @throws Any real error the read throws; only NeedsAnswer is caught.
+ */
 function tryRead<T>(read: () => T): T | NeedsAnswer {
   try {
     return read();
@@ -62,11 +79,23 @@ function tryRead<T>(read: () => T): T | NeedsAnswer {
   }
 }
 
+/**
+ * Joins two lists of facts, keeping the first list's order and leaving out repeats.
+ * @param first - The facts to list first.
+ * @param second - The facts to add after them.
+ * @returns The joined list.
+ */
 function mergeUsed(first: readonly FactId[], second: readonly FactId[]): FactId[] {
   return [...first, ...second.filter((fact) => !first.includes(fact))];
 }
 
-/** The taxpayer facts, then the facts the chart and benefits read, asked or worked out. */
+/**
+ * Builds the answer list for a walk: the taxpayer facts, then the facts the chart and benefits read,
+ * asked or worked out.
+ * @param taxpayerFacts - The taxpayer questions answered, in order.
+ * @param reader - The reader the walk used.
+ * @returns The listed, asked and worked-out facts.
+ */
 function answerList(taxpayerFacts: readonly FactId[], reader: AnswerReader): AnswerList {
   return {
     listed: mergeUsed(taxpayerFacts, reader.listed()),
@@ -75,6 +104,11 @@ function answerList(taxpayerFacts: readonly FactId[], reader: AnswerReader): Ans
   };
 }
 
+/**
+ * Builds an answer list with nothing worked out, for the taxpayer questions.
+ * @param facts - The questions answered.
+ * @returns The answer list.
+ */
 function askedOnly(facts: readonly FactId[]): AnswerList {
   return { listed: facts, used: facts, inferred: new Map() };
 }

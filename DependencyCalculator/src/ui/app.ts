@@ -25,11 +25,16 @@ export class App {
   private readonly popup: Popup;
   private readonly definitions: DefinitionsView;
 
+  /**
+   * Sets up the page's parts; nothing is drawn until start.
+   * @param root - The element the page is drawn into.
+   */
   constructor(private readonly root: HTMLElement) {
     this.popup = new Popup(root);
     this.definitions = new DefinitionsView(this.popup, (text) => this.fill(text));
   }
 
+  /** Installs the error handler, lays out the page, hooks up the keyboard and printing, and draws the start screen. */
   start(): void {
     this.errors.install();
     this.banner.hidden = true;
@@ -40,6 +45,10 @@ export class App {
     this.errors.guard(() => this.render())();
   }
 
+  /**
+   * Redraws the current screen, the answers list and the case line, and moves focus to the screen's heading.
+   * @throws {Error} When a screen can't be drawn; callers run this through the error handler.
+   */
   private render(): void {
     const tools = this.tools();
     const state = this.interview.state;
@@ -53,16 +62,29 @@ export class App {
     content.querySelector<HTMLElement>('h2')?.focus();
   }
 
+  /**
+   * Gathers what every screen needs: the case details, the actions, definitions, the popup and text filling.
+   * @returns The screen tools.
+   */
   private tools(): ScreenTools {
     const details = this.interview.caseDetails;
     return { details, actions: this.actions(), definitions: this.definitions, popup: this.popup, fill: (text) => this.fill(text) };
   }
 
+  /**
+   * Fills the placeholders in question or explanation text with this case's names, year and filing status.
+   * @param text - Text with placeholders such as {dep}.
+   * @returns The filled-in text.
+   * @throws {Error} When the tax year isn't supported.
+   */
   private fill(text: string): string {
     return fillText(text, this.interview.caseDetails, this.interview.filingJointly);
   }
 
-  /** Every action goes through the error handler, then redraws. */
+  /**
+   * Builds the actions the screens' buttons call. Each one goes through the error handler, then redraws.
+   * @returns The actions.
+   */
   private actions(): InterviewActions {
     const run = <A extends unknown[]>(action: (...args: A) => void) =>
       this.errors.guard((...args: A) => { action(...args); this.render(); });
@@ -86,11 +108,16 @@ export class App {
     }
   }
 
+  /** Closes again the explanations that were closed before printing. */
   private afterPrint(): void {
     for (const row of this.screen.querySelectorAll('details')) row.open = row.dataset.wasOpen === 'true';
   }
 
-  /** Number keys pick an answer (1 = first button); Y and N answer Yes/No questions. */
+  /**
+   * Keyboard shortcuts: number keys pick an answer (1 = first button); Y and N answer Yes/No questions.
+   * Ignored while typing in a field or with a popup open.
+   * @param event - The key press.
+   */
   private shortcut(event: KeyboardEvent): void {
     if (!(this.interview.state instanceof QuestionState) || event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.target instanceof HTMLInputElement || document.querySelector('dialog[open]')) return;
@@ -100,6 +127,10 @@ export class App {
     if (options.length === 2 || (key !== 'y' && key !== 'n')) options[index - 1]?.click();
   }
 
+  /**
+   * Builds the page header: the title, the case line, the print date and the Definitions button.
+   * @returns The header element.
+   */
   private header(): HTMLElement {
     return h('header', { class: 'page-header' },
       h('div', {}, h('h1', { text: 'Qualifying Child or Relative Calculator' }), this.caseLine,
@@ -107,6 +138,10 @@ export class App {
       button('Definitions', () => this.definitions.showAll(), 'button screen-only'));
   }
 
+  /**
+   * Builds the page footer with the source and the not-tax-advice note.
+   * @returns The footer element.
+   */
   private footer(): HTMLElement {
     return h('footer', { class: 'page-footer' }, h('p', {
       text: 'Based on the AARP Foundation Tax-Aide Qualifying Child or Relative Resource Tool (rev. 2026-09). ' +
@@ -115,6 +150,11 @@ export class App {
   }
 }
 
+/**
+ * Builds the line under the title: the tax year and any names entered.
+ * @param details - The tax year and names.
+ * @returns The line, such as "Tax year 2026  ·  Taxpayer: Pat".
+ */
 function caseLine(details: CaseDetails): string {
   const parts = [`Tax year ${details.taxYear}`];
   if (details.taxpayerName.trim()) parts.push(`Taxpayer: ${details.taxpayerName.trim()}`);

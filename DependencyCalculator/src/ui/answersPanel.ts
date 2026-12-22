@@ -4,11 +4,19 @@ import { factDefinition } from '../model/factCatalog';
 import { h } from './dom';
 import { answerLabel, type ScreenTools } from './screenTools';
 
+/** The "Your answers" list beside every question and on the printout. */
+
+/** The list before any question is answered. */
 const NO_ANSWERS: AnswerList = { listed: [], used: [], inferred: new Map() };
 
 /**
- * The "Your answers" list beside every question. Pressing an answer asks that question again; answers
- * worked out from earlier ones carry an asterisk and change only when those earlier answers do.
+ * Builds the "Your answers" list. Pressing an answer asks that question again; answers worked out from
+ * earlier ones carry an asterisk and change only when those earlier answers do.
+ * @param list - The facts the walk used, asked and worked out; undefined on the start screen.
+ * @param answerFor - Looks up the answer the person gave to a question.
+ * @param tools - Fills placeholders and runs the change action.
+ * @returns The panel.
+ * @throws {Error} When the tax year isn't supported, from filling text placeholders.
  */
 export function answersPanel(list: AnswerList | undefined, answerFor: (fact: FactId) => string | undefined, tools: ScreenTools): HTMLElement {
   const { listed, inferred } = list ?? NO_ANSWERS;
@@ -24,6 +32,14 @@ export function answersPanel(list: AnswerList | undefined, answerFor: (fact: Fac
     items.length ? h('p', { class: 'hint screen-only', text: 'Press an answer to change it.' }) : null, body, note);
 }
 
+/**
+ * Builds one asked answer, as a button that asks the question again.
+ * @param fact - The question.
+ * @param value - The answer given.
+ * @param tools - Fills placeholders and runs the change action.
+ * @returns The list item.
+ * @throws {Error} When the tax year isn't supported, from filling text placeholders.
+ */
 function answerItem(fact: FactId, value: string, tools: ScreenTools): HTMLElement {
   const change = h('button', { class: 'answer-change', attrs: { type: 'button', title: 'Change this answer' }, onClick: () => tools.actions.change(fact) },
     h('span', { class: 'answer-label', text: factDefinition(fact).summary }),
@@ -31,6 +47,14 @@ function answerItem(fact: FactId, value: string, tools: ScreenTools): HTMLElemen
   return h('li', {}, change);
 }
 
+/**
+ * Builds one worked-out answer, marked with an asterisk; it can't be pressed.
+ * @param fact - The question.
+ * @param value - The worked-out answer.
+ * @param tools - Fills placeholders.
+ * @returns The list item.
+ * @throws {Error} When the tax year isn't supported, from filling text placeholders.
+ */
 function inferredItem(fact: FactId, value: string, tools: ScreenTools): HTMLElement {
   return h('li', {}, h('div', { class: 'answer-change answer-inferred', attrs: { title: 'Worked out from your other answers' } },
     h('span', { class: 'answer-label', text: factDefinition(fact).summary }),

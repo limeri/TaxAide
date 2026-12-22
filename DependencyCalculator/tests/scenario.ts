@@ -4,7 +4,16 @@ import type { FactId } from '../src/model/factCatalog';
 import type { BenefitId } from '../src/benefits/benefit';
 import type { Verdict } from '../src/benefits/verdicts';
 
-/** Answers every question from a script, and fails loudly if asked something the script doesn't cover. */
+/** Test helpers that run the whole interview from a script of answers. */
+
+/**
+ * Answers every question from a script, and fails loudly if asked something the script doesn't cover.
+ * Answers the script has but the interview never asks are ignored.
+ * @param script - The answer to give for each question.
+ * @param taxYear - The tax year to start with.
+ * @returns The result state the interview finishes in.
+ * @throws {Error} When the script has no answer for a question asked, or the interview never finishes.
+ */
 export function runScenario(script: Partial<Record<FactId, string>>, taxYear = 2026): ResultState {
   const interview = new Interview();
   interview.begin({ taxYear, taxpayerName: 'Pat', dependentName: 'Sam' });
@@ -19,6 +28,11 @@ export function runScenario(script: Partial<Record<FactId, string>>, taxYear = 2
   throw new Error('The scenario never reached a result.');
 }
 
+/**
+ * Turns a result into a simple benefit-to-verdict map, for comparing with expect().toEqual().
+ * @param result - The finished result.
+ * @returns Each benefit's verdict.
+ */
 export function verdictsOf(result: ResultState): Record<BenefitId, Verdict> {
   return Object.fromEntries(result.walk.verdicts.map((v) => [v.benefit, v.verdict])) as Record<BenefitId, Verdict>;
 }

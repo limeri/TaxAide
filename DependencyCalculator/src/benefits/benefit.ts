@@ -13,8 +13,14 @@ export const BENEFITS = [
   { id: 'americanOpportunity', label: 'American Opportunity Credit' },
 ] as const;
 
+/** The id of one of the 11 benefits. */
 export type BenefitId = (typeof BENEFITS)[number]['id'];
 
+/**
+ * Looks up the name the results page shows for a benefit.
+ * @param id - The benefit.
+ * @returns Its label, such as "Child Tax Credit".
+ */
 export function benefitLabel(id: BenefitId): string {
   return BENEFITS.find((b) => b.id === id)!.label;
 }

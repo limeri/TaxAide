@@ -5,14 +5,21 @@ import { isChildOrStepchild, isChildStepchildOrFosterChild } from '../model/rela
 import { livedAllYear } from '../model/residency';
 import { fail, maybe, PASS, requireYes, type Condition } from './check';
 
-/** Conditions about the taxpayer's marriage, filing status and home. */
+/** Conditions about the taxpayer's marriage, filing status and home. Each follows the Condition contract (check.ts). */
 
+/**
+ * Checks whether the taxpayer was married at the end of the year.
+ * @param a - Reads the answers.
+ * @returns True when married.
+ * @throws {NeedsAnswer} When the marriage question hasn't been answered yet.
+ */
 export function isMarried(a: AnswerReader): boolean {
   return a.yes('tpMarried');
 }
 
 export { filesJointly };
 
+/** Head of household and QSS: you paid more than half the cost of keeping up the home. */
 export const paidHomeCost = requireYes('paidOverHalfHomeCost', 'You did not pay more than half the cost of keeping up your home.');
 
 /** Footnotes 1 and 4: who can file head of household while married. */
@@ -69,16 +76,19 @@ export const earnedIncomeFiling: Condition = (a) => {
   );
 };
 
+/** EIC: you were a U.S. citizen or resident alien all year. */
 export const earnedIncomeCitizenship: Condition = (a) =>
   a.is('tpCitizenship', Citizenship.nonresidentAlien)
     ? fail('To claim EIC you must be a U.S. citizen or resident alien all year.')
     : PASS;
 
+/** EIC: you can't be claimed as someone else's qualifying child. */
 export const notQualifyingChildOfAnother: Condition = (a) => {
   if (!a.yes('tpCanBeClaimed')) return PASS;
   return a.yes('tpIsQualifyingChildOfAnother') ? fail('{You} can be claimed as someone else\'s qualifying child.') : PASS;
 };
 
+/** Education credits: neither you nor your spouse (on a joint return) is a nonresident alien. */
 export const notNonresidentForEducation: Condition = (a) => {
   const nonresident = a.is('tpCitizenship', Citizenship.nonresidentAlien) ||
     (filesJointly(a) && a.is('spouseCitizenship', Citizenship.nonresidentAlien));
