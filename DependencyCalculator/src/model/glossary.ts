@@ -63,11 +63,12 @@ export const GLOSSARY = {
         'For a business or farm, use gross income from Part I, without subtracting losses.',
     ],
   },
-  incapableOfSelfCare: {
-    term: 'Incapable of self-care',
+
+  selfCare: {
+    term: 'Able to care for themselves',
     text: [
-      'Physically or mentally unable to care for oneself: for example, unable to dress, clean or feed themselves, ' +
-        'or needing constant attention to avoid injuring themselves or others.',
+      'Someone is not able to care for themselves if a physical or mental condition keeps them from dressing, ' +
+        'cleaning or feeding themselves, or if they need constant attention to avoid injuring themselves or others.',
     ],
   },
   keepingUpHome: {

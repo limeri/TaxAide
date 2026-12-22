@@ -30,6 +30,7 @@ function exploreAll(visit: (done: DoneWalk) => void, asked: Set<FactId>, profile
   let routes = 0;
   const explore = (depth: number, seen: FactId[]) => {
     const walk = walker.walk(answers);
+    for (const fact of walk.answers.inferred.keys()) asked.add(fact);
     if (walk.kind === 'done') { routes++; visit(walk); return; }
     if (seen.includes(walk.fact)) throw new Error(`"${walk.fact}" was asked twice on one route: ${seen.join(' > ')}`);
     asked.add(walk.fact);
@@ -67,7 +68,7 @@ describe('every route through the calculator', () => {
     expect(Object.keys(RESULT_TABLES).filter((id) => !reachedResults.has(id))).toEqual([]);
   });
 
-  it('asks every question in the catalog on some route', () => {
+  it('asks (or works out) every question in the catalog on some route', () => {
     expect((Object.keys(FACT_CATALOG) as FactId[]).filter((id) => !asked.has(id))).toEqual([]);
   });
 });

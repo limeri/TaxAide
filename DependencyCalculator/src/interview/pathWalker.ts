@@ -4,7 +4,7 @@ import { Chart, ChartError, QUALIFYING_CHART } from '../chart/chart';
 import { AnswerReader, NeedsAnswer, type Answers } from '../model/answers';
 import type { FactId } from '../model/factCatalog';
 import { nextTaxpayerQuestion, taxpayerFactsUsed } from './taxpayerSteps';
-import type { PathStep, QuestionContext, Walk } from './walk';
+import type { AnswerList, PathStep, QuestionContext, Walk } from './walk';
 
 const MAX_BOXES = 200;
 const ABOUT_YOU: QuestionContext = { section: 'taxpayer', label: 'About you' };
@@ -25,17 +25,17 @@ export class PathWalker {
 
   walk(answers: Answers): Walk {
     const taxpayerFact = nextTaxpayerQuestion(answers);
-    if (taxpayerFact) return { kind: 'ask', fact: taxpayerFact, context: ABOUT_YOU, path: [], used: taxpayerFactsUsed(answers) };
+    if (taxpayerFact) return { kind: 'ask', fact: taxpayerFact, context: ABOUT_YOU, path: [], answers: askedOnly(taxpayerFactsUsed(answers)) };
     const reader = new AnswerReader(answers);
     const path: PathStep[] = [];
     const stop = this.followChart(reader, path);
-    const used = () => mergeUsed(taxpayerFactsUsed(answers), reader.used());
+    const used = () => answerList(taxpayerFactsUsed(answers), reader);
     if (stop.kind === 'ask') {
-      return { kind: 'ask', fact: stop.fact, context: { section: 'chart', label: stop.box.label }, path, used: used() };
+      return { kind: 'ask', fact: stop.fact, context: { section: 'chart', label: stop.box.label }, path, answers: used() };
     }
     const verdicts = tryRead(() => judgeBenefits(stop.box.id, stop.box.label, reader));
-    if (verdicts instanceof NeedsAnswer) return { kind: 'ask', fact: verdicts.factId, context: FOLLOW_UP, path, used: used() };
-    return { kind: 'done', resultId: stop.box.id, resultLabel: stop.box.label, verdicts, path, used: used() };
+    if (verdicts instanceof NeedsAnswer) return { kind: 'ask', fact: verdicts.factId, context: FOLLOW_UP, path, answers: used() };
+    return { kind: 'done', resultId: stop.box.id, resultLabel: stop.box.label, verdicts, path, answers: used() };
   }
 
   /** Follows the arrows from Chart 1, box 1, recording each decision, until a result or a missing answer. */
@@ -64,4 +64,17 @@ function tryRead<T>(read: () => T): T | NeedsAnswer {
 
 function mergeUsed(first: readonly FactId[], second: readonly FactId[]): FactId[] {
   return [...first, ...second.filter((fact) => !first.includes(fact))];
+}
+
+/** The taxpayer facts, then the facts the chart and benefits read, asked or worked out. */
+function answerList(taxpayerFacts: readonly FactId[], reader: AnswerReader): AnswerList {
+  return {
+    listed: mergeUsed(taxpayerFacts, reader.listed()),
+    used: mergeUsed(taxpayerFacts, reader.used()),
+    inferred: reader.inferred(),
+  };
+}
+
+function askedOnly(facts: readonly FactId[]): AnswerList {
+  return { listed: facts, used: facts, inferred: new Map() };
 }

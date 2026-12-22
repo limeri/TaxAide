@@ -16,4 +16,4 @@ this calculator. The matching cases are tests in `tests/scenarios.test.ts`.
 1. **QSS for an unmarried taxpayer.** Colorado shows QSS **YES** with a note that QSS needs a spouse who died in the
    last two years. This calculator asks that question, so it shows **NO** when the spouse did not die recently.
 2. **Child care for a 13-year-old.** Colorado shows **YES**. This calculator shows **MAYBE**, because only care before
-   the child's 13th birthday counts (unless the child can't care for themselves).
+   the child's 13th birthday counts (unless the child is not able to care for themselves).

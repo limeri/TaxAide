@@ -1,3 +1,4 @@
+import { SPOUSE_CHECK } from '../chart/chart1';
 import { benefitLabel } from '../benefits/benefit';
 import { resultTable } from '../benefits/verdicts';
 import type { BenefitVerdict } from '../benefits/verdicts';
@@ -66,7 +67,7 @@ function toggleAll(list: HTMLElement, toggle: HTMLButtonElement): void {
 
 /** The decisions that led here, for the volunteer to check against the paper chart. */
 function pathSummary(path: readonly PathStep[], tools: ScreenTools): HTMLElement {
-  const boxes = path.map((step) => `${step.label.replace(' · ', ' ')}: ${step.answer ? 'Yes' : 'No'}`);
+  const boxes = path.filter((step) => step.boxId !== SPOUSE_CHECK).map((step) => `${step.label.replace(' · ', ' ')}: ${step.answer ? 'Yes' : 'No'}`);
   const reasons = section('How the chart got here', pathReasons(path), tools);
   const list = h('details', { class: 'path screen-only' },
     h('summary', { text: 'How the chart got here' }),

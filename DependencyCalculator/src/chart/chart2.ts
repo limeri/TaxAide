@@ -1,5 +1,5 @@
 import { Relationship } from '../model/choices';
-import { dependentFilesJointly } from '../model/dependentMarriage';
+import { dependentFilesJointly, monthsWithYou } from '../model/inferredAnswers';
 import { fitsQualifyingRelativeList } from '../model/relationships';
 import { livedAllYear, livedOverHalfYear } from '../model/residency';
 import type { ChartBox } from './box';
@@ -15,7 +15,7 @@ const page4: ChartBox[] = [
   decide('2.1', (a) => a.yes('qualifyingChildOfAnother'),
     { to: '2.2', because: '{Dep} is the qualifying child of another taxpayer.' }, '2.3'),
   decide('2.3', (a) => fitsQualifyingRelativeList(a.value('relationship')), '2.5', '2.4'),
-  decide('2.4', (a) => livedAllYear(a.value('monthsWithYou')),
+  decide('2.4', (a) => livedAllYear(monthsWithYou(a)),
     '2.6', { to: '2.2', because: '{Dep} is not a close relative and did not live with you all year.' }),
   decide('2.5', (a) => a.yes('youGaveOverHalfSupport'), '2.8', '2.7'),
   decide('2.6', (a) => a.yes('youGaveOverHalfSupport'), '2.10', '2.7'),
@@ -41,7 +41,7 @@ const page4: ChartBox[] = [
 ];
 
 const page5: ChartBox[] = [
-  decide('2.22', (a) => livedOverHalfYear(a.value('monthsWithYou')), '2.25', '2.23'),
+  decide('2.22', (a) => livedOverHalfYear(monthsWithYou(a)), '2.25', '2.23'),
   decide('2.23', (a) => a.is('relationship', Relationship.parent),
     '2.25', { to: '2.24', because: '{Dep} did not live with you for more than half the year and is not your parent.' }),
   result('2.24'),

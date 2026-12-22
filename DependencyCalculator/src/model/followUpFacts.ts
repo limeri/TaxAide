@@ -9,12 +9,13 @@ export const FOLLOW_UP_FACTS = {
     options: yesNo('Yes, a valid SSN', 'No, an ITIN or other ID'),
     terms: ['validSsn'],
   },
-  incapableOfSelfCare: {
+
+  ableToCareForSelf: {
     about: 'dependent',
-    summary: 'Incapable of self-care',
-    prompt: 'Was {dep} physically or mentally unable to care for themselves?',
-    options: yesNo(),
-    terms: ['incapableOfSelfCare'],
+    summary: 'Able to care for themselves',
+    prompt: 'Is {dep} able to care for themselves, both mentally and physically?',
+    options: yesNo('Yes, able', 'No, not able'),
+    terms: ['selfCare'],
   },
   drugConviction: {
     about: 'dependent',
@@ -23,6 +24,7 @@ export const FOLLOW_UP_FACTS = {
     details: ['This only affects the American Opportunity Credit.'],
     options: yesNo(),
   },
+
   youAreParent: {
     about: 'dependent',
     summary: 'You are a parent',

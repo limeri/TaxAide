@@ -42,6 +42,7 @@ export const LivedLonger = {
 
 export const Relationship = {
   child: 'child',
+  stepchild: 'stepchild',
   fosterChild: 'fosterChild',
   grandchild: 'grandchild',
   sibling: 'sibling',

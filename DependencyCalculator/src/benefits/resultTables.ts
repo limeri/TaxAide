@@ -3,7 +3,7 @@ import { SPOUSE_RESULT } from '../chart/chart';
 import type { BenefitId } from './benefit';
 import { never, type Condition } from './check';
 import {
-  careAgeOrIncapable, CHILD_TAX_CREDIT, dependentNotMarried, dependentSsn, dependentUsPerson, incapableOfSelfCare,
+  careAgeOrNeedsCare, CHILD_TAX_CREDIT, dependentNotMarried, dependentSsn, dependentUsPerson, careNeeded,
   livedWithYouOverHalfYear, medicalBlockA, medicalIfParent, medicalUnlessNoncustodialClaims, noDrugConviction,
   OTHER_DEPENDENTS_FOR_A_CHILD, spouseSsnIfJoint, yourOrSpouseSsn, yourSsn,
 } from './dependentConditions';
@@ -28,9 +28,9 @@ const EIC = [yourSsn, spouseSsnIfJoint, dependentSsn, notQualifyingChildOfAnothe
 const EIC_UNMARRIED_CHILD = [dependentNotMarried, ...EIC];
 const EDUCATION = [notMarriedFilingSeparately, notNonresidentForEducation, yourOrSpouseSsn, dependentSsn];
 const AOC = [...EDUCATION, noDrugConviction];
-const CARE_FOR_CHILD = [careAgeOrIncapable, careCreditFiling];
-const CARE_IF_INCAPABLE = [incapableOfSelfCare, careCreditFiling];
-const CARE_FOR_RELATIVE = [livedWithYouOverHalfYear, incapableOfSelfCare, careCreditFiling];
+const CARE_FOR_CHILD = [careAgeOrNeedsCare, careCreditFiling];
+const CARE_IF_NEEDED = [careNeeded, careCreditFiling];
+const CARE_FOR_RELATIVE = [livedWithYouOverHalfYear, careNeeded, careCreditFiling];
 const ODC_FOR_RELATIVE = [dependentUsPerson];
 
 const NEITHER = '{Dep} is not your qualifying child or qualifying relative for any tax purpose.';
@@ -78,14 +78,14 @@ const CHART_1_RESULTS: Record<BoxId, ResultTable> = {
   '1.55': {
     headline: CHILD_NOT_DEPENDENT,
     rules: {
-      headOfHousehold: HOH, survivingSpouse: QSS, childCare: CARE_IF_INCAPABLE, earnedIncome: EIC_UNMARRIED_CHILD,
+      headOfHousehold: HOH, survivingSpouse: QSS, childCare: CARE_IF_NEEDED, earnedIncome: EIC_UNMARRIED_CHILD,
       medical: [medicalUnlessNoncustodialClaims],
     },
   },
   '1.56': { headline: CHILD_NOT_DEPENDENT, rules: { earnedIncome: EIC_UNMARRIED_CHILD } },
   '1.58': {
     headline: CHILD_NOT_DEPENDENT,
-    rules: { childCare: CARE_IF_INCAPABLE, medical: [medicalUnlessNoncustodialClaims], survivingSpouse: QSS },
+    rules: { childCare: CARE_IF_NEEDED, medical: [medicalUnlessNoncustodialClaims], survivingSpouse: QSS },
   },
   '1.59': { headline: NEITHER, rules: {} },
 };
@@ -115,8 +115,8 @@ const CHART_2_RESULTS: Record<BoxId, ResultTable> = {
 
 const SPOUSE: Record<BoxId, ResultTable> = {
   [SPOUSE_RESULT]: {
-    headline: 'Your spouse is never your dependent. A spouse who could not care for themselves can still count for the care credit.',
-    rules: { childCare: CARE_IF_INCAPABLE },
+    headline: 'Your spouse is never your dependent. A spouse who is not able to care for themselves can still count for the care credit.',
+    rules: { childCare: CARE_IF_NEEDED },
   },
 };
 

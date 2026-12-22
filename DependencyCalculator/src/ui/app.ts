@@ -47,8 +47,8 @@ export class App {
       : state instanceof ResultState ? resultScreen(state, tools)
       : startScreen(tools, this.interview.answerFor('tpCitizenship') !== undefined);
     this.screen.replaceChildren(content);
-    const used = state instanceof QuestionState || state instanceof ResultState ? state.walk.used : [];
-    this.aside.replaceChildren(answersPanel(used, (fact) => this.interview.answerFor(fact), tools));
+    const list = state instanceof QuestionState || state instanceof ResultState ? state.walk.answers : undefined;
+    this.aside.replaceChildren(answersPanel(list, (fact) => this.interview.answerFor(fact), tools));
     this.caseLine.textContent = caseLine(this.interview.caseDetails);
     content.querySelector<HTMLElement>('h2')?.focus();
   }

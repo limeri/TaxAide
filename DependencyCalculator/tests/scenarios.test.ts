@@ -26,7 +26,7 @@ describe('typical cases', () => {
   });
 
   it('switches a 17-year-old to the credit for other dependents', () => {
-    const result = runScenario({ ...COLORADO_DEFAULT, depAge: 'seventeen', depFilesJointly: 'no', incapableOfSelfCare: 'no' });
+    const result = runScenario({ ...COLORADO_DEFAULT, depAge: 'seventeen', depFilesJointly: 'no', ableToCareForSelf: 'yes' });
     const verdicts = verdictsOf(result);
     expect(verdicts.childTaxCredit).toBe('no');
     expect(verdicts.otherDependents).toBe('yes');
@@ -36,7 +36,7 @@ describe('typical cases', () => {
   it('makes a parent who qualifies through Chart 2 a qualifying relative', () => {
     const result = runScenario({
       ...COLORADO_DEFAULT, relationship: 'parent', qualifyingChildOfAnother: 'no', youGaveOverHalfSupport: 'yes', depFilesJointly: 'no',
-      incomeUnderLimit: 'yes', monthsWithYou: 'none', incapableOfSelfCare: 'no',
+      incomeUnderLimit: 'yes', monthsWithYou: 'none', ableToCareForSelf: 'yes',
     });
     expect(result.walk.resultId).toBe('2.25');
     expect(verdictsOf(result).dependentRelative).toBe('yes');
@@ -48,7 +48,7 @@ describe('special cases', () => {
 
   it('sends someone who loses the tiebreaker to Block A, with medical a MAYBE for a parent', () => {
     const result = runScenario({
-      ...SINGLE, qualifyingChildOfAnother: 'yes', youAreParent: 'yes', otherClaimantIsParent: 'yes', parentsFileTogether: 'no',
+      ...SINGLE, qualifyingChildOfAnother: 'yes', otherClaimantIsParent: 'yes',
       livedLongerWith: 'withOtherParent', tiebreakerWinnerAgreed: 'no', noncustodialParent: 'no',
     });
     expect(result.walk.resultId).toBe('1.38');
@@ -71,7 +71,7 @@ describe('special cases', () => {
   });
 
   it('gives a taxpayer who can be claimed by someone else Block C', () => {
-    const result = runScenario({ ...SINGLE, tpCanBeClaimed: 'yes', tpIsQualifyingChildOfAnother: 'no', depMarried: 'no', incapableOfSelfCare: 'no', noncustodialParentClaims: 'no' });
+    const result = runScenario({ ...SINGLE, tpCanBeClaimed: 'yes', tpIsQualifyingChildOfAnother: 'no', depMarried: 'no', ableToCareForSelf: 'yes', noncustodialParentClaims: 'no' });
     expect(result.walk.resultId).toBe('1.55');
     const verdicts = verdictsOf(result);
     expect(verdicts.dependentChild).toBe('no');
@@ -81,7 +81,7 @@ describe('special cases', () => {
   });
 
   it('makes child care a MAYBE for a 13-year-old', () => {
-    const result = runScenario({ ...COLORADO_DEFAULT, depAge: 'thirteen', incapableOfSelfCare: 'no' });
+    const result = runScenario({ ...COLORADO_DEFAULT, depAge: 'thirteen', ableToCareForSelf: 'yes' });
     expect(verdictsOf(result).childCare).toBe('maybe');
   });
 
@@ -96,7 +96,7 @@ describe('special cases', () => {
   });
 
   it('never makes a spouse a dependent', () => {
-    const result = runScenario({ ...COLORADO_DEFAULT, relationship: 'spouse', incapableOfSelfCare: 'yes' });
+    const result = runScenario({ ...COLORADO_DEFAULT, relationship: 'spouse', ableToCareForSelf: 'no' });
     expect(result.walk.resultId).toBe('spouse');
     const verdicts = verdictsOf(result);
     expect(verdicts.dependentChild).toBe('no');
@@ -107,7 +107,7 @@ describe('special cases', () => {
   it('turns a friend who lived with you all year into a qualifying relative without HOH', () => {
     const result = runScenario({
       ...SINGLE, relationship: 'other', monthsWithYou: 'twelve', depFilesJointly: 'no', youGaveOverHalfSupport: 'yes', incomeUnderLimit: 'yes',
-      incapableOfSelfCare: 'no', depHasSsn: 'yes',
+      ableToCareForSelf: 'yes', depHasSsn: 'yes',
     });
     expect(result.walk.resultId).toBe('2.24');
     const verdicts = verdictsOf(result);
@@ -129,14 +129,14 @@ describe('cases checked against the Colorado calculator (v9.01) on 12/21/2026', 
   });
 
   it('17-year-old: matches Colorado', () => {
-    const verdicts = verdictsOf(runScenario({ ...SINGLE, depAge: 'seventeen', depFilesJointly: 'no', incapableOfSelfCare: 'no' }));
+    const verdicts = verdictsOf(runScenario({ ...SINGLE, depAge: 'seventeen', depFilesJointly: 'no', ableToCareForSelf: 'yes' }));
     expect([verdicts.childCare, verdicts.childTaxCredit, verdicts.otherDependents]).toEqual(['no', 'no', 'yes']);
   });
 
   it('parent who lived with you all year: matches Colorado', () => {
     const result = runScenario({
       ...SINGLE, relationship: 'parent', depAge: 'over23', depFilesJointly: 'no', youGaveOverHalfSupport: 'yes', incomeUnderLimit: 'yes',
-      qualifyingChildOfAnother: 'no', incapableOfSelfCare: 'no',
+      qualifyingChildOfAnother: 'no', ableToCareForSelf: 'yes',
     });
     expect(verdictsOf(result)).toEqual({
       dependentChild: 'no', dependentRelative: 'yes', headOfHousehold: 'yes', survivingSpouse: 'no',
@@ -148,21 +148,18 @@ describe('cases checked against the Colorado calculator (v9.01) on 12/21/2026', 
 
 describe('tiebreaker (Chart 1, box 17)', () => {
   const CONTESTED = { ...COLORADO_DEFAULT, qualifyingChildOfAnother: 'yes', letSomeoneElseClaim: 'no' } as const;
+  const GRANDCHILD = { relationship: 'grandchild', agiHighest: 'no' } as const;
   const boxAfter17 = (script: Record<string, string>) =>
     runScenario({ ...CONTESTED, tiebreakerWinnerAgreed: 'no', noncustodialParent: 'no', ...script })
       .walk.path.find((step) => step.boxId === '1.17')!.answer;
 
   it('rule 1: a parent wins over a non-parent', () => {
-    expect(boxAfter17({ youAreParent: 'yes', otherClaimantIsParent: 'no' })).toBe(true);
-    expect(boxAfter17({ youAreParent: 'no', otherClaimantIsParent: 'yes' })).toBe(false);
-  });
-
-  it('rule 2: parents filing one joint return win', () => {
-    expect(boxAfter17({ youAreParent: 'yes', otherClaimantIsParent: 'yes', parentsFileTogether: 'yes' })).toBe(true);
+    expect(boxAfter17({ otherClaimantIsParent: 'no' })).toBe(true);
+    expect(boxAfter17({ ...GRANDCHILD, otherClaimantIsParent: 'yes' })).toBe(false);
   });
 
   it('rule 3: between parents, longer residency wins, then the higher AGI', () => {
-    const parents = { youAreParent: 'yes', otherClaimantIsParent: 'yes', parentsFileTogether: 'no' };
+    const parents = { otherClaimantIsParent: 'yes' };
     expect(boxAfter17({ ...parents, livedLongerWith: 'withYou' })).toBe(true);
     expect(boxAfter17({ ...parents, livedLongerWith: 'withOtherParent' })).toBe(false);
     expect(boxAfter17({ ...parents, livedLongerWith: 'same', agiHigherThanOtherParent: 'yes' })).toBe(true);
@@ -170,21 +167,78 @@ describe('tiebreaker (Chart 1, box 17)', () => {
   });
 
   it('rule 4: with no parent involved, the highest AGI wins', () => {
-    expect(boxAfter17({ youAreParent: 'no', otherClaimantIsParent: 'no', agiHighest: 'yes' })).toBe(true);
-    expect(boxAfter17({ youAreParent: 'no', otherClaimantIsParent: 'no', agiHighest: 'no' })).toBe(false);
+    expect(boxAfter17({ ...GRANDCHILD, otherClaimantIsParent: 'no', agiHighest: 'yes' })).toBe(true);
+    expect(boxAfter17({ ...GRANDCHILD, otherClaimantIsParent: 'no', agiHighest: 'no' })).toBe(false);
   });
 });
 
 describe('young dependents', () => {
   it('never asks whether a child 13 or younger is married or filing jointly', () => {
     for (const depAge of ['bornThisYear', 'from1to12', 'thirteen']) {
-      const result = runScenario({ ...COLORADO_DEFAULT, depAge, incapableOfSelfCare: 'no' });
-      expect(result.walk.used).not.toContain('depFilesJointly');
-      expect(result.walk.used).not.toContain('depMarried');
+      const result = runScenario({ ...COLORADO_DEFAULT, depAge, ableToCareForSelf: 'yes' });
+      expect(result.walk.answers.used).not.toContain('depFilesJointly');
+      expect(result.walk.answers.used).not.toContain('depMarried');
     }
   });
 
   it('still asks a 14-year-old about a joint return', () => {
     expect(() => runScenario({ ...COLORADO_DEFAULT, depAge: 'from14to16' })).toThrow(/depFilesJointly/);
+  });
+});
+
+describe('questions earlier answers already settle', () => {
+  const askedFor = (script: Record<string, string>) => runScenario({ ...COLORADO_DEFAULT, ...script }).walk.answers.used;
+
+  it('does not ask whether a child, stepchild or grandchild is older than you', () => {
+    for (const relationship of ['child', 'stepchild', 'grandchild']) {
+      expect(askedFor({ relationship })).not.toContain('olderThanYou');
+    }
+    expect(askedFor({ relationship: 'nieceNephew' })).toContain('olderThanYou');
+  });
+
+  it('does not ask whether you are the parent, or a non-parent whether they are the noncustodial parent', () => {
+    const contested = { qualifyingChildOfAnother: 'yes', otherClaimantIsParent: 'yes', livedLongerWith: 'withOtherParent',
+      tiebreakerWinnerAgreed: 'no', noncustodialParent: 'no', agiHighest: 'no' };
+    expect(askedFor({ ...contested, relationship: 'grandchild', parentsLivedApart: 'no', depGaveOverHalfOwnSupport: 'no' }))
+      .not.toContain('noncustodialParent');
+  });
+
+  it('knows a parent who is not filing jointly files separately and had custody (boxes 30 and 31)', () => {
+    const used = runScenario({ ...COLORADO_DEFAULT, tpMarried: 'no', spouseDiedRecently: 'no', paidOverHalfHomeCost: 'yes',
+      parentsLivedApart: 'yes', parentsGaveOverHalfSupport: 'yes', noncustodialHasRelease: 'no', depGaveOverHalfOwnSupport: 'no' }).walk.answers.used;
+    expect(used).not.toContain('parentsFileSeparately');
+    expect(used).not.toContain('inParentsCustody');
+  });
+
+  it('knows a child you are adopting who lived with you all year lived with you 12 months', () => {
+    const used = runScenario({ ...COLORADO_DEFAULT, depCitizenship: 'none', adopting: 'yes', ableToCareForSelf: 'yes' }).walk.answers.used;
+    expect(used).not.toContain('monthsWithYou');
+  });
+
+  it('lists the worked-out answers, marked as inferred', () => {
+    const { answers } = runScenario({ ...COLORADO_DEFAULT, relationship: 'grandchild', qualifyingChildOfAnother: 'yes',
+      otherClaimantIsParent: 'yes', tiebreakerWinnerAgreed: 'no' }).walk;
+    expect(answers.listed).toContain('olderThanYou');
+    expect(answers.inferred.get('olderThanYou')).toBe('no');
+    expect(answers.inferred.get('youAreParent')).toBe('no');
+    expect(answers.inferred.get('noncustodialParent')).toBe('no');
+    expect(answers.used).not.toContain('youAreParent');
+  });
+
+  it('works out custody at box 43 for a parent the child lived with 7 months or more', () => {
+    const { answers } = runScenario({ ...COLORADO_DEFAULT, monthsWithYou: 'from7to11', qualifyingChildOfAnother: 'yes',
+      otherClaimantIsParent: 'yes', livedLongerWith: 'withOtherParent', tiebreakerWinnerAgreed: 'no', noncustodialParent: 'yes',
+      parentsSeparated: 'yes', parentsGaveHalfSupport: 'yes', decreeLetsYouClaim: 'no', hasForm8332: 'no' }).walk;
+    expect(answers.inferred.get('inParentsCustody')).toBe('yes');
+  });
+
+  it('still asks about custody when the child lived with you 6 months or less', () => {
+    expect(() => runScenario({ ...COLORADO_DEFAULT, monthsWithYou: 'from1to6', noncustodialParent: 'yes',
+      parentsSeparated: 'yes', parentsGaveHalfSupport: 'yes' })).toThrow(/inParentsCustody/);
+  });
+
+  it('gives the care credit for a 13-year-old who is not able to care for themselves', () => {
+    expect(verdictsOf(runScenario({ ...COLORADO_DEFAULT, depAge: 'thirteen', ableToCareForSelf: 'no' })).childCare).toBe('yes');
+    expect(verdictsOf(runScenario({ ...COLORADO_DEFAULT, depAge: 'thirteen', ableToCareForSelf: 'yes' })).childCare).toBe('maybe');
   });
 });

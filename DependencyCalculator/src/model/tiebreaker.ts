@@ -1,16 +1,17 @@
 import type { AnswerReader } from './answers';
 import { LivedLonger } from './choices';
+import { competingParentsFileTogether, youAreParent } from './inferredAnswers';
 
 /**
- * Chart 1, box 17: applies the tiebreaker rules (page 7) one question at a time instead of asking
- * whether you would win. Rule 5 (a parent who could claim the child but doesn't) is handled by
- * boxes 18, 22 and 24, which ask whether the winner lets you claim the child.
+ * Chart 1, box 17: applies the tiebreaker rules (page 7) instead of asking whether you would win.
+ * Rule 2 (parents filing one joint return) is never asked: those parents are "you and your spouse",
+ * one claimant. Rule 5 (a parent who could claim the child but doesn't) is boxes 18, 22 and 24.
  */
 export function winsTiebreaker(a: AnswerReader): boolean {
-  const youAreParent = a.yes('youAreParent');
-  if (youAreParent !== a.yes('otherClaimantIsParent')) return youAreParent; // Rule 1: only one is a parent.
-  if (!youAreParent) return a.yes('agiHighest'); // Rule 4: no parent, so the highest AGI wins.
-  if (a.yes('parentsFileTogether')) return true; // Rule 2: the parents file one joint return.
+  const parent = youAreParent(a);
+  if (parent !== a.yes('otherClaimantIsParent')) return parent; // Rule 1: only one is a parent.
+  if (!parent) return a.yes('agiHighest'); // Rule 4: no parent, so the highest AGI wins.
+  if (competingParentsFileTogether(a)) return true; // Rule 2 (always No here).
   return winsBetweenParents(a); // Rule 3.
 }
 

@@ -8,6 +8,13 @@ export interface QuestionContext {
   readonly label: string;
 }
 
+/** The facts behind the walk, in order: the ones asked, and the ones worked out from earlier answers. */
+export interface AnswerList {
+  readonly listed: readonly FactId[];
+  readonly used: readonly FactId[];
+  readonly inferred: ReadonlyMap<FactId, string>;
+}
+
 /** One decision box the walk passed through, and the reason given if its answer cost the taxpayer something. */
 export interface PathStep {
   readonly boxId: BoxId;
@@ -22,7 +29,7 @@ export interface AskWalk {
   readonly fact: FactId;
   readonly context: QuestionContext;
   readonly path: readonly PathStep[];
-  readonly used: readonly FactId[];
+  readonly answers: AnswerList;
 }
 
 /** The walk reached a result box and every benefit was worked out. */
@@ -32,7 +39,7 @@ export interface DoneWalk {
   readonly resultLabel: string;
   readonly verdicts: readonly BenefitVerdict[];
   readonly path: readonly PathStep[];
-  readonly used: readonly FactId[];
+  readonly answers: AnswerList;
 }
 
 export type Walk = AskWalk | DoneWalk;

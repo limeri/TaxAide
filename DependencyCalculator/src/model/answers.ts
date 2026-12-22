@@ -1,4 +1,4 @@
-import { YES } from './choices';
+import { NO, YES } from './choices';
 import { factDefinition, type FactId } from './factCatalog';
 
 /**
@@ -41,9 +41,13 @@ export class Answers {
   }
 }
 
-/** Reads answers for chart boxes and benefit rules, and notes each fact it reads, in order. */
+/**
+ * Reads answers for chart boxes and benefit rules, and notes each fact it reads, in order, including
+ * the ones worked out from earlier answers instead of asked.
+ */
 export class AnswerReader {
   private readonly factsUsed: FactId[] = [];
+  private readonly workedOut = new Map<FactId, string>();
 
   constructor(private readonly answers: Answers) {}
 
@@ -64,11 +68,34 @@ export class AnswerReader {
     return this.value(id) === YES;
   }
 
+  /** Records a Yes/No answer worked out from earlier answers, without asking it, and returns it. */
+  inferYes(id: FactId, yes: boolean): boolean {
+    return this.infer(id, yes ? YES : NO) === YES;
+  }
+
+  /** Records an answer worked out from earlier answers, without asking it, and returns it. */
+  infer(id: FactId, value: string): string {
+    if (!this.factsUsed.includes(id)) this.factsUsed.push(id);
+    if (!this.answers.has(id)) this.workedOut.set(id, value);
+    return value;
+  }
+
   is(id: FactId, choice: string): boolean {
     return this.value(id) === choice;
   }
 
-  used(): readonly FactId[] {
+  /** Every fact read, asked or worked out, in the order the walk needed them. */
+  listed(): readonly FactId[] {
     return this.factsUsed;
+  }
+
+  /** The facts that were asked (not worked out). */
+  used(): readonly FactId[] {
+    return this.factsUsed.filter((id) => !this.workedOut.has(id));
+  }
+
+  /** The answers worked out from earlier answers. */
+  inferred(): ReadonlyMap<FactId, string> {
+    return this.workedOut;
   }
 }

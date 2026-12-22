@@ -1,5 +1,6 @@
 import { Citizenship } from '../model/choices';
 import type { AnswerReader } from '../model/answers';
+import { filesJointly, monthsWithYou } from '../model/inferredAnswers';
 import { isChildOrStepchild, isChildStepchildOrFosterChild } from '../model/relationships';
 import { livedAllYear } from '../model/residency';
 import { fail, maybe, PASS, requireYes, type Condition } from './check';
@@ -10,9 +11,7 @@ export function isMarried(a: AnswerReader): boolean {
   return a.yes('tpMarried');
 }
 
-export function filesJointly(a: AnswerReader): boolean {
-  return isMarried(a) && a.yes('filingJointly');
-}
+export { filesJointly };
 
 export const paidHomeCost = requireYes('paidOverHalfHomeCost', 'You did not pay more than half the cost of keeping up your home.');
 
@@ -40,7 +39,7 @@ export const survivingSpouse: Condition = (a) => {
   if (isMarried(a)) return fail('You were married at the end of the year, so qualifying surviving spouse does not apply.');
   if (!a.yes('spouseDiedRecently')) return fail('This needs a spouse who died in {deathYears}, and no remarriage.');
   if (!isChildOrStepchild(a.value('relationship'))) return fail('This needs your child or stepchild, and {dep} is not.');
-  if (!livedAllYear(a.value('monthsWithYou'))) return fail('This needs {dep} to have lived with you all year.');
+  if (!livedAllYear(monthsWithYou(a))) return fail('This needs {dep} to have lived with you all year.');
   return PASS;
 };
 

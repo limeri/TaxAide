@@ -46,8 +46,10 @@ export const DEPENDENT_FACTS = {
     about: 'dependent',
     summary: 'Relationship to you',
     prompt: 'How is {dep} related to {you}?',
+    details: ['Choose Stepchild only if {dep} is not the son, daughter or adopted child of {you}.'],
     options: [
-      { value: R.child, label: 'Son, daughter, stepchild or adopted child' },
+      { value: R.child, label: 'Son, daughter or adopted child' },
+      { value: R.stepchild, label: 'Stepchild' },
       { value: R.fosterChild, label: 'Eligible foster child' },
       { value: R.grandchild, label: 'Grandchild, or another descendant of your child' },
       { value: R.sibling, label: 'Brother, sister, half-brother or half-sister' },
@@ -135,21 +137,22 @@ export const DEPENDENT_FACTS = {
   otherClaimantIsParent: {
     about: 'dependent',
     summary: 'Another possible claimant is a parent',
-    prompt: 'Could a parent of {dep} (other than you) also claim them as a qualifying child?',
+    prompt: 'Could one of {dep}\'s parents, other than {you}, also claim {dep} as a qualifying child?',
     options: yesNo(),
     terms: ['tiebreaker'],
   },
+
   parentsFileTogether: {
     about: 'dependent',
-    summary: 'Parents file one joint return',
-    prompt: 'Are you and {dep}\'s other parent filing one joint return together?',
+    summary: 'Both parents file one joint return',
+    prompt: 'Are both of {dep}\'s parents filing one joint return together?',
     options: yesNo(),
     terms: ['tiebreaker'],
   },
   livedLongerWith: {
     about: 'dependent',
     summary: 'Lived longer with',
-    prompt: 'In {year}, did {dep} live longer with you or with the other parent?',
+    prompt: 'In {year}, did {dep} live longer with {you} or with the other parent?',
     options: [
       { value: 'withYou', label: 'Longer with you' },
       { value: 'withOtherParent', label: 'Longer with the other parent' },
@@ -187,10 +190,11 @@ export const DEPENDENT_FACTS = {
     options: yesNo(),
     terms: ['custodialParent'],
   },
+
   parentStepparentOrFoster: {
     about: 'dependent',
     summary: 'You are a parent, stepparent or foster parent',
-    prompt: 'Are you {dep}\'s parent, stepparent or foster parent?',
+    prompt: 'Are {you} {dep}\'s parent, stepparent or foster parent?',
     options: yesNo(),
   },
   agiHighest: {
