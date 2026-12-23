@@ -27,7 +27,9 @@ export function answersPanel(list: AnswerList | undefined, answerFor: (fact: Fac
     return value === undefined ? [] : [answerItem(fact, value, tools)];
   });
   const body = items.length ? h('ol', { class: 'answer-list' }, ...items) : h('p', { class: 'hint', text: 'Your answers will appear here.' });
-  const note = inferred.size ? h('p', { class: 'hint inferred-note', text: '* Worked out from your other answers, so not asked.' }) : null;
+  const note = inferred.size
+    ? h('p', { class: 'hint inferred-note', text: '* Worked out from your other answers, so not asked. Press one to answer it yourself.' })
+    : null;
   return h('div', { class: 'answers' }, h('h2', { text: 'Your answers' }),
     items.length ? h('p', { class: 'hint screen-only', text: 'Press an answer to change it.' }) : null, body, note);
 }
@@ -48,15 +50,21 @@ function answerItem(fact: FactId, value: string, tools: ScreenTools): HTMLElemen
 }
 
 /**
- * Builds one worked-out answer, marked with an asterisk; it can't be pressed.
+ * Builds one worked-out answer, marked with an asterisk, as a button that asks the question so the person
+ * can answer it themselves.
  * @param fact - The question.
  * @param value - The worked-out answer.
- * @param tools - Fills placeholders.
+ * @param tools - Fills placeholders and runs the change action.
  * @returns The list item.
  * @throws {Error} When the tax year isn't supported, from filling text placeholders.
  */
 function inferredItem(fact: FactId, value: string, tools: ScreenTools): HTMLElement {
-  return h('li', {}, h('div', { class: 'answer-change answer-inferred', attrs: { title: 'Worked out from your other answers' } },
-    h('span', { class: 'answer-label', text: factDefinition(fact).summary }),
-    h('span', { class: 'answer-value', text: answerLabel(fact, value, tools) + ' *' })));
+  const answer = h('button', {
+    class: 'answer-change answer-inferred',
+    attrs: { type: 'button', title: 'Worked out from your other answers. Press to answer it yourself.' },
+    onClick: () => tools.actions.change(fact),
+  },
+  h('span', { class: 'answer-label', text: factDefinition(fact).summary }),
+  h('span', { class: 'answer-value', text: answerLabel(fact, value, tools) + ' *' }));
+  return h('li', {}, answer);
 }

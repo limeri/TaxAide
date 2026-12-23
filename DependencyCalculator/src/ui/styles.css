@@ -159,8 +159,7 @@ body { margin: 0; background: #fff; }
 }
 
 .answer-change:hover { border-color: var(--accent); }
-.answer-inferred { cursor: default; background: transparent; border: 1px dashed var(--muted); }
-.answer-inferred:hover { border-color: var(--muted); }
+.answer-inferred { background: transparent; border: 1px dashed var(--muted); }
 .inferred-note { margin: 0.5rem 0 0; }
 .answer-label { font-size: 0.8rem; color: var(--muted); }
 .answer-value { font-weight: 600; }

@@ -1,4 +1,6 @@
-import { runScenario, verdictsOf } from './scenario';
+import { Interview } from '../src/interview/interview';
+import type { QuestionState } from '../src/interview/interviewStates';
+import { finishScenario, runScenario, verdictsOf } from './scenario';
 
 /** The Colorado calculator's starting setup: married filing jointly, a son aged 1-12 who lived with them all year. */
 const COLORADO_DEFAULT = {
@@ -190,12 +192,38 @@ describe('young dependents', () => {
 describe('questions earlier answers already settle', () => {
   // Runs the default family with changes and returns the questions actually asked.
   const askedFor = (script: Record<string, string>) => runScenario({ ...COLORADO_DEFAULT, ...script }).walk.answers.used;
+  // The questions a dependent 13 or older is asked that the default 1-to-12-year-old isn't.
+  const OVER_12 = { depMarried: 'no', depFilesJointly: 'no', ableToCareForSelf: 'yes' };
 
   it('does not ask whether a child, stepchild or grandchild is older than you', () => {
     for (const relationship of ['child', 'stepchild', 'grandchild']) {
       expect(askedFor({ relationship })).not.toContain('olderThanYou');
     }
-    expect(askedFor({ relationship: 'nieceNephew' })).toContain('olderThanYou');
+    expect(askedFor({ ...OVER_12, relationship: 'nieceNephew', depAge: 'seventeen' })).toContain('olderThanYou');
+  });
+
+  it('does not ask whether anyone 16 or younger is older than you (issue 1)', () => {
+    const relatives = ['fosterChild', 'sibling', 'nieceNephew', 'siblingDescendant', 'stepsibling', 'stepsiblingDescendant'];
+    for (const relationship of relatives) {
+      for (const depAge of ['bornThisYear', 'from1to12', 'thirteen', 'from14to16']) {
+        expect(askedFor({ ...OVER_12, relationship, depAge })).not.toContain('olderThanYou');
+      }
+      expect(askedFor({ ...OVER_12, relationship, depAge: 'seventeen' })).toContain('olderThanYou');
+    }
+  });
+
+  it('asks a worked-out answer when it is pressed, and uses the answer given instead', () => {
+    const script = { ...COLORADO_DEFAULT, ...OVER_12, relationship: 'nieceNephew', depAge: 'from14to16', disabled: 'yes' };
+    const interview = new Interview();
+    interview.begin({ taxYear: 2026, taxpayerName: 'Pat', dependentName: 'Sam' });
+    expect(finishScenario(interview, script).walk.answers.inferred.get('olderThanYou')).toBe('no');
+
+    interview.change('olderThanYou');
+    expect((interview.state as QuestionState).walk.fact).toBe('olderThanYou');
+    const { walk } = finishScenario(interview, { ...script, olderThanYou: 'yes' });
+    expect(walk.answers.inferred.has('olderThanYou')).toBe(false);
+    expect(walk.answers.used).toContain('olderThanYou');
+    expect(walk.path.find((step) => step.boxId === '1.10')!.answer).toBe(false);
   });
 
   it('does not ask whether you are the parent, or a non-parent whether they are the noncustodial parent', () => {

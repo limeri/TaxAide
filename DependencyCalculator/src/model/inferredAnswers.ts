@@ -1,4 +1,4 @@
-import { isThirteenOrYounger } from './ages';
+import { isThirteenOrYounger, isUnder17 } from './ages';
 import type { AnswerReader } from './answers';
 import { MonthsTogether, YES } from './choices';
 import { isChildStepchildOrFosterChild, isYourChild, isYourDescendant } from './relationships';
@@ -6,7 +6,8 @@ import { livedOverHalfYear } from './residency';
 
 /**
  * Answers that earlier answers already settle. Each one asks its question only when they don't;
- * otherwise it records the worked-out answer, which the answer list marks with an asterisk.
+ * otherwise it records the worked-out answer, which the answer list marks with an asterisk. Pressing a
+ * worked-out answer there asks the question, and the person's answer is used instead.
  */
 
 /**
@@ -53,13 +54,17 @@ export function youAreParentStepparentOrFoster(a: AnswerReader): boolean {
 }
 
 /**
- * Box 10: whether the dependent is older than you. A child, stepchild or grandchild never is, so it isn't asked.
+ * Box 10: whether the dependent is older than you. A child, stepchild or grandchild never is, and anyone 16 or
+ * younger is taken not to be, since a taxpayer who can claim a dependent nearly always is older; none of them
+ * is asked. For the rare exception, the worked-out answer can be pressed in the answer list and answered.
  * @param a - Reads the answers.
  * @returns True when the dependent is older than you (or the same age).
- * @throws {NeedsAnswer} When the relationship, or the question itself, hasn't been answered yet.
+ * @throws {NeedsAnswer} When the relationship, the age, or the question itself hasn't been answered yet.
  */
 export function olderThanYou(a: AnswerReader): boolean {
-  if (isYourDescendant(a.value('relationship'))) return a.inferYes('olderThanYou', false);
+  if (isYourDescendant(a.value('relationship')) || isUnder17(a.value('depAge'))) {
+    return a.inferYes('olderThanYou', false);
+  }
   return a.yes('olderThanYou');
 }
 

@@ -17,6 +17,17 @@ import type { Verdict } from '../src/benefits/verdicts';
 export function runScenario(script: Partial<Record<FactId, string>>, taxYear = 2026): ResultState {
   const interview = new Interview();
   interview.begin({ taxYear, taxpayerName: 'Pat', dependentName: 'Sam' });
+  return finishScenario(interview, script);
+}
+
+/**
+ * Answers an interview's questions from a script until it reaches a result.
+ * @param interview - An interview on a question or the result.
+ * @param script - The answer to give for each question.
+ * @returns The result state the interview finishes in.
+ * @throws {Error} When the script has no answer for a question asked, or the interview never finishes.
+ */
+export function finishScenario(interview: Interview, script: Partial<Record<FactId, string>>): ResultState {
   for (let guard = 0; guard < 100; guard++) {
     const state = interview.state;
     if (state instanceof ResultState) return state;

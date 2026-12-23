@@ -9,9 +9,13 @@ export class NeedsAnswer {
   constructor(readonly factId: FactId) {}
 }
 
-/** Stores the answers given so far, one value per fact. */
+/**
+ * Stores the answers given so far, one value per fact, and which worked-out answers the person chose to
+ * answer themselves instead.
+ */
 export class Answers {
   private readonly values = new Map<FactId, string>();
+  private readonly overrides = new Set<FactId>();
 
   has(id: FactId): boolean {
     return this.values.has(id);
@@ -29,15 +33,30 @@ export class Answers {
     this.values.delete(id);
   }
 
+  /**
+   * Marks a worked-out answer as one the person will answer themselves, so it is asked from now on.
+   * @param id - The fact to ask instead of working out.
+   */
+  override(id: FactId): void {
+    this.overrides.add(id);
+  }
+
+  isOverridden(id: FactId): boolean {
+    return this.overrides.has(id);
+  }
+
   /** Clears the dependent's answers and keeps the taxpayer's, for checking another dependent. */
   keepTaxpayerAnswers(): void {
     for (const id of [...this.values.keys()]) {
       if (factDefinition(id).about === 'dependent') this.values.delete(id);
     }
+    this.overrides.clear();
   }
 
+  /** Clears every answer and override. */
   clear(): void {
     this.values.clear();
+    this.overrides.clear();
   }
 }
 
@@ -84,25 +103,30 @@ export class AnswerReader {
   }
 
   /**
-   * Records a Yes/No answer worked out from earlier answers, without asking it.
+   * Records a Yes/No answer worked out from earlier answers, without asking it, unless the person chose
+   * to answer it themselves.
    * @param id - The fact the answer is for.
    * @param yes - The worked-out answer.
-   * @returns The same answer, so a caller can return it directly.
+   * @returns The person's own answer if they gave one instead, otherwise the worked-out answer.
+   * @throws {NeedsAnswer} When the person chose to answer it themselves and hasn't yet.
    */
   inferYes(id: FactId, yes: boolean): boolean {
     return this.infer(id, yes ? YES : NO) === YES;
   }
 
   /**
-   * Records an answer worked out from earlier answers, without asking it. An answer the person
-   * actually gave is never marked as worked out.
+   * Records an answer worked out from earlier answers, without asking it, unless the person chose to
+   * answer it themselves; then their answer is read instead. An answer given before it could be worked
+   * out is set aside, so the worked-out one is what the walk uses and the list shows.
    * @param id - The fact the answer is for.
    * @param value - The worked-out answer's value.
-   * @returns The same value, so a caller can return it directly.
+   * @returns The person's own answer if they gave one instead, otherwise the worked-out value.
+   * @throws {NeedsAnswer} When the person chose to answer it themselves and hasn't yet.
    */
   infer(id: FactId, value: string): string {
+    if (this.answers.isOverridden(id)) return this.value(id);
     if (!this.factsUsed.includes(id)) this.factsUsed.push(id);
-    if (!this.answers.has(id)) this.workedOut.set(id, value);
+    this.workedOut.set(id, value);
     return value;
   }
 

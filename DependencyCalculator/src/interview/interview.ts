@@ -76,11 +76,13 @@ export class Interview {
   }
 
   /**
-   * Asks one earlier question again; later answers are kept and reused where they still apply.
+   * Asks one earlier question again; later answers are kept and reused where they still apply. A worked-out
+   * answer is asked too, and the person's answer is used instead from then on.
    * @param fact - The question to ask again.
    * @throws {ChartError} When the chart tables are broken (a programming mistake).
    */
   change(fact: FactId): void {
+    if (this.current.kind !== 'start' && this.current.walk.answers.inferred.has(fact)) this.answers.override(fact);
     this.takeBack(fact);
     this.history = this.history.filter((f) => f !== fact);
     this.advance();
