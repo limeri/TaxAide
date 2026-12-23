@@ -1,0 +1,78 @@
+# Tests and builds each tool, then publishes them to GitHub Pages:
+#   https://limeri.github.io/TaxAide/DependencyCalculator/
+# Until the suite has its own index page, the site's top address opens the calculator.
+# Runs on every push to main, or by hand from the Actions tab.
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One publish at a time; a newer push replaces a queued one, but a publish already running finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DependencyCalculator
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: DependencyCalculator/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Assemble the site
+        run: |
+          mkdir -p ../_site/DependencyCalculator
+          cp dist/index.html ../_site/DependencyCalculator/index.html
+          cat > ../_site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>Tax-Aide Tools</title>
+            <meta http-equiv="refresh" content="0; url=DependencyCalculator/">
+          </head>
+          <body>
+            <p><a href="DependencyCalculator/">Qualifying Child or Relative Calculator</a></p>
+          </body>
+          </html>
+          HTML
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}DependencyCalculator/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

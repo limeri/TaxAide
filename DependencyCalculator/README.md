@@ -18,6 +18,7 @@ npm run build      # writes dist/index.html
 
 `dist/index.html` is one self-contained file. Copy it to any web host (GitHub Pages, a school server)
 or open it straight from a folder; it needs no server.
+It is published at https://limeri.github.io/TaxAide/DependencyCalculator/ on every push to `main`.
 
 `DC_ALL_TAXPAYERS=1 npm test` also answers the taxpayer questions every possible way (about 5 minutes).
 
