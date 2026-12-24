@@ -5,8 +5,9 @@ import { figuresFor } from './taxYear';
 
 /**
  * Fills the placeholders that question and explanation text can use: {dep}, {Dep}, {year}, {threshold},
- * {deathYears}, {you} / {You} ("you or your spouse" on a joint return) and {youBoth} ("both you and your spouse").
- * Unknown placeholders are left as they are.
+ * {deathYears}; for the results, which speak to the taxpayer, {you} / {You} ("you or your spouse" on a joint
+ * return) and {youBoth}; and for the questions, which the volunteer reads, the taxpayer placeholders
+ * (see taxpayerPlaceholders). Unknown placeholders are left as they are.
  * @param template - Text with placeholders.
  * @param details - The tax year and names from the first screen.
  * @param filingJointly - Whether the taxpayer files a joint return.
@@ -35,9 +36,32 @@ function placeholderValues(details: CaseDetails, filingJointly: boolean): Record
     you,
     You: capitalize(you),
     youBoth: filingJointly ? 'both you and your spouse' : 'you',
+    ...taxpayerPlaceholders(details.taxpayerName.trim(), filingJointly),
     year: String(year),
     threshold: '$' + figuresFor(year).relativeIncomeLimit.toLocaleString('en-US'),
     deathYears: `${year - 2} or ${year - 1}`,
+  };
+}
+
+/**
+ * Works out the placeholders that name the taxpayer in the questions: {tp} / {Tp} (the name, or "the
+ * taxpayer"), {tps} / {Tps} (its possessive), {tpOrSpouse} / {TpOrSpouse} ("Pat or spouse" on a joint return)
+ * and {tpBoth} ("both Pat and spouse" on a joint return).
+ * @param name - The taxpayer's name from the first screen, or empty.
+ * @param filingJointly - Whether the taxpayer files a joint return.
+ * @returns The text for each of those placeholders, by name.
+ */
+function taxpayerPlaceholders(name: string, filingJointly: boolean): Record<string, string> {
+  const tp = name || 'the taxpayer';
+  const tpOrSpouse = filingJointly ? `${tp} or spouse` : tp;
+  return {
+    tp,
+    Tp: capitalize(tp),
+    tps: `${tp}'s`,
+    Tps: capitalize(`${tp}'s`),
+    tpOrSpouse,
+    TpOrSpouse: capitalize(tpOrSpouse),
+    tpBoth: filingJointly ? `both ${tp} and spouse` : tp,
   };
 }
 

@@ -97,6 +97,29 @@ export const GLOSSARY = {
       'a doctor says the condition has lasted, or is expected to last, at least 12 months in a row, or could lead to death.',
     ],
   },
+  qualifyingChild: {
+    term: 'Qualifying child',
+    text: [
+      'Someone who passes all five of these tests for the person claiming them:',
+      'Relationship: their child, stepchild, foster child, brother, sister, half-brother, half-sister, stepbrother ' +
+        'or stepsister, or a descendant of one of them.',
+      'Age: under 19 at the end of the year, or under 24 and a full-time student, and younger than the person ' +
+        'claiming them or that person\'s spouse. Someone permanently and totally disabled passes at any age.',
+      'Residency: lived with them for more than half the year.',
+      'Support: did not provide more than half of their own support.',
+      'Joint return: is not filing a joint return, unless only to get back withheld income tax or estimated tax.',
+    ],
+  },
+  qualifyingRelative: {
+    term: 'Qualifying relative',
+    text: [
+      'Someone who is not anyone\'s qualifying child and passes these tests for the person claiming them:',
+      'Relationship or household: a close relative, such as a child, brother, sister, parent, grandparent, aunt, ' +
+        'uncle, niece, nephew or in-law, or anyone else who lived with them all year as a member of their household.',
+      'Gross income: less than {threshold} for the year.',
+      'Support: the person claiming them provided more than half of their total support.',
+    ],
+  },
   relationshipsKept: {
     term: 'Relationships not ended by divorce or death',
     text: [

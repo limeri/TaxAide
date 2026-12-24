@@ -27,8 +27,8 @@ export const FOLLOW_UP_FACTS = {
 
   youAreParent: {
     about: 'dependent',
-    summary: 'You are a parent',
-    prompt: 'Are {you} {dep}\'s parent?',
+    summary: 'Taxpayer is a parent',
+    prompt: 'Is {tpOrSpouse} {dep}\'s parent?',
     options: yesNo(),
   },
   noncustodialParentClaims: {

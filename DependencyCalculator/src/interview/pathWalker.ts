@@ -7,7 +7,7 @@ import { nextTaxpayerQuestion, taxpayerFactsUsed } from './taxpayerSteps';
 import type { AnswerList, PathStep, QuestionContext, Walk } from './walk';
 
 const MAX_BOXES = 200;
-const ABOUT_YOU: QuestionContext = { section: 'taxpayer', label: 'About you' };
+const ABOUT_TAXPAYER: QuestionContext = { section: 'taxpayer', label: 'About the taxpayer' };
 const FOLLOW_UP: QuestionContext = { section: 'followUp', label: 'A few more details' };
 
 /** Where the chart walk ended: at a result box, or at a box that needs an answer. */
@@ -31,7 +31,7 @@ export class PathWalker {
    */
   walk(answers: Answers): Walk {
     const taxpayerFact = nextTaxpayerQuestion(answers);
-    if (taxpayerFact) return { kind: 'ask', fact: taxpayerFact, context: ABOUT_YOU, path: [], answers: askedOnly(taxpayerFactsUsed(answers)) };
+    if (taxpayerFact) return { kind: 'ask', fact: taxpayerFact, context: ABOUT_TAXPAYER, path: [], answers: askedOnly(taxpayerFactsUsed(answers)) };
     const reader = new AnswerReader(answers);
     const path: PathStep[] = [];
     const stop = this.followChart(reader, path);

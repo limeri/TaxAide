@@ -10,7 +10,7 @@ import type { ScreenTools } from './screenTools';
  */
 export function startScreen(tools: ScreenTools, nextDependent: boolean): HTMLElement {
   const year = yearSelect(tools.details.taxYear);
-  const taxpayer = textField('taxpayer-name', 'Taxpayer / spouse name', tools.details.taxpayerName);
+  const taxpayer = textField('taxpayer-name', 'Taxpayer name', tools.details.taxpayerName);
   const dependent = textField('dependent-name', 'Dependent name', tools.details.dependentName);
   const form = h('form', { class: 'start-form' },
     labelled('tax-year', 'Tax year', year), taxpayer.row, dependent.row,
@@ -21,8 +21,8 @@ export function startScreen(tools: ScreenTools, nextDependent: boolean): HTMLEle
     tools.actions.begin({ taxYear: Number(year.value), taxpayerName: taxpayer.input.value, dependentName: dependent.input.value });
   });
   const intro = nextDependent
-    ? 'Your answers about yourself are kept. Enter the next dependent\'s name.'
-    : 'Answer one question at a time to see which tax benefits the possible dependent can qualify you for.';
+    ? 'The answers about the taxpayer are kept. Enter the next dependent\'s name.'
+    : 'Answer one question at a time to see which tax benefits the possible dependent can qualify the taxpayer for.';
   return h('section', { class: 'screen' }, h('h2', { text: nextDependent ? 'Next dependent' : 'Getting started', attrs: { tabindex: '-1' } }),
     h('p', { text: intro }), form);
 }
