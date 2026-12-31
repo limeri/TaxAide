@@ -43,6 +43,12 @@ you rethink a design, not hard rules:
     and don't leave errors unhandled.
   - Only the UI and logic layers surface errors to the user. Lower layers throw errors with a clear message.
 
+## Version and diagram
+
+- Work happens on the current `version-X.Y` branch; `main` is what is published. Major.Minor is in `version.json`
+  and the third number is the count of commits since it changed (`versionNumber.ts`, `docs/versioning.md`).
+- When classes, interfaces or how they connect change, update `docs/class-diagram.md` to match.
+
 ## Commands
 
 ```

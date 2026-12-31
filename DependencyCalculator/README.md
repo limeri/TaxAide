@@ -33,6 +33,14 @@ It is published at https://limeri.github.io/TaxAide/DependencyCalculator/ on eve
   `Interview` holds the answers and moves between the start, question and result states.
 - `src/ui` — the screens, pop-ups, print layout and the one error handler.
 
+`docs/class-diagram.md` shows how the classes fit together.
+
+## Version numbers
+
+The version, such as `1.1.004`, is at the bottom of the page and on every printout. Major and Minor are set
+in `version.json`; the last number counts the commits since that version started. Each version is worked on
+in a `version-1.1` style branch and released by merging it into `main`. See `docs/versioning.md`.
+
 To support a new tax year, add its figures to `src/model/taxYear.ts`. When the PDF is revised,
 change the boxes in `src/chart/chart1.ts` / `chart2.ts` and the results in `src/benefits/resultTables.ts`;
 the tests check that every arrow and result still connects.

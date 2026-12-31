@@ -139,14 +139,14 @@ export class App {
   }
 
   /**
-   * Builds the page footer with the source and the not-tax-advice note.
+   * Builds the page footer with the source, the not-tax-advice note and the version number.
    * @returns The footer element.
    */
   private footer(): HTMLElement {
     return h('footer', { class: 'page-footer' }, h('p', {
       text: 'Based on the AARP Foundation Tax-Aide Qualifying Child or Relative Resource Tool (rev. 2026-09). ' +
         'For use by Tax-Aide volunteers. Not tax advice: confirm results with NTTC 4012 and IRS publications. Nothing you enter is saved.',
-    }));
+    }), h('p', { class: 'version', text: `Version ${__APP_VERSION__}` }));
   }
 }
 

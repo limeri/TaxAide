@@ -26,7 +26,10 @@ jobs:
       run:
         working-directory: DependencyCalculator
     steps:
+      # The whole history, so the build can count the changes for the version number.
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v5
         with:
