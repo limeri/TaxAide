@@ -1,21 +1,24 @@
 # Version numbers
 
-The calculator's version has the form **Major.Minor.Change**, for example `1.1.004`.
-It shows at the bottom of the page, so it is also on every printout.
+The calculator's version has the form **Major.Minor.Change**, followed by the commit id, for example
+`1.1.004 (8954a88)`. It shows at the bottom of the page, so it is also on every printout.
 
 - **Major** and **Minor** are set by hand in `version.json`: `{ "major": 1, "minor": 1 }`.
 - **Change** counts the commits to the `DependencyCalculator` folder since `version.json` last changed,
   written with three digits. The commit that starts a version is `.000`, and each later commit adds one.
   It is worked out from Git each time the page is built (`versionNumber.ts`), so there is no file to update.
-- The dev server shows the number of the latest commit with "(dev)" after it, because its page may hold
-  changes that aren't committed yet.
+- The **commit id** in brackets is the short id of the latest commit, and names exactly the code the page
+  was built from. The change number shows at a glance which page is newer; the id finds the code:
+  paste it into GitHub's search, or run `git show 8954a88`. (It is the latest commit to the whole
+  repository, so it may be a later commit than the change number, if that commit changed only another tool.)
+- The dev server adds "dev", as in `1.1.004 (8954a88, dev)`, because its page may hold changes that
+  aren't committed yet.
 - A copy with no Git history, such as one downloaded as a zip, shows only `1.1`.
   The publish workflow fetches the whole history so the number is always there on the live site.
 
 The page isn't compiled into a program, so a count of builds, as LimeriCards uses, would mean little:
 every save on the dev server rebuilds the page. A count of commits instead tells you which change of the
-code a page, or a printout someone brings in, came from. To find that commit, list the folder's history
-since the version started: the change number is its position in that list.
+code a page, or a printout someone brings in, came from, and the commit id finds that code.
 
 ## Branches and releases
 

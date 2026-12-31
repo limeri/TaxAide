@@ -1,10 +1,11 @@
 /// <reference types="node" />
 /**
- * Works out the calculator's version number when the page is built: Major.Minor.Change, such as 1.1.004.
+ * Works out the calculator's version when the page is built: Major.Minor.Change and the commit id,
+ * such as "1.1.004 (8954a88)".
  *
  * Major and Minor are set by hand in version.json. Change counts the commits to this folder since
  * version.json last changed, so the commit that starts a version is .000 and each later commit adds one.
- * See docs/versioning.md.
+ * The commit id names the exact code the page was built from. See docs/versioning.md.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -18,18 +19,25 @@ interface MajorMinor {
   readonly minor: number;
 }
 
+/** What Git says about the code being built: how many changes since the version started, and the latest commit. */
+interface History {
+  readonly changes: number;
+  readonly commit: string;
+}
+
 /**
- * Builds the version number to show on the page.
+ * Builds the version to show on the page.
  * @param devServer - True for the dev server, whose page may hold changes not committed yet.
- * @returns The version, such as "1.1.004", "1.1.004 (dev)", or just "1.1" when Git can't count the changes.
+ * @returns The version, such as "1.1.004 (8954a88)", "1.1.004 (8954a88, dev)", or just "1.1" when Git
+ *   can't read the history.
  * @throws {Error} When version.json is missing or doesn't hold two whole numbers.
  */
 export function appVersion(devServer: boolean): string {
   const { major, minor } = readMajorMinor();
-  const changes = countChanges();
-  if (changes === undefined) return `${major}.${minor}`;
-  const version = `${major}.${minor}.${String(changes).padStart(3, '0')}`;
-  return devServer ? `${version} (dev)` : version;
+  const history = readHistory();
+  if (!history) return `${major}.${minor}`;
+  const number = `${major}.${minor}.${String(history.changes).padStart(3, '0')}`;
+  return `${number} (${history.commit}${devServer ? ', dev' : ''})`;
 }
 
 /**
@@ -46,17 +54,18 @@ function readMajorMinor(): MajorMinor {
 }
 
 /**
- * Counts the commits to this folder since version.json last changed.
- * @returns The count, or undefined (with a warning) when Git or the history isn't there, such as in a
+ * Counts the commits to this folder since version.json last changed, and reads the latest commit's short id.
+ * @returns The count and id, or undefined (with a warning) when Git or the history isn't there, such as in a
  *   copy downloaded as a zip or a shallow clone.
  */
-function countChanges(): number | undefined {
+function readHistory(): History | undefined {
   try {
     const start = git('log', '-1', '--format=%H', '--', 'version.json');
     if (!start) throw new Error('version.json has not been committed yet.');
-    return Number(git('rev-list', '--count', `${start}..HEAD`, '--', '.'));
+    const changes = Number(git('rev-list', '--count', `${start}..HEAD`, '--', '.'));
+    return { changes, commit: git('rev-parse', '--short', 'HEAD') };
   } catch (error) {
-    console.warn(`Showing the version without its change number, because Git couldn't count the changes: ${String(error)}`);
+    console.warn(`Showing the version without its change number, because Git couldn't read the history: ${String(error)}`);
     return undefined;
   }
 }

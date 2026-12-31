@@ -37,8 +37,9 @@ It is published at https://limeri.github.io/TaxAide/DependencyCalculator/ on eve
 
 ## Version numbers
 
-The version, such as `1.1.004`, is at the bottom of the page and on every printout. Major and Minor are set
-in `version.json`; the last number counts the commits since that version started. Each version is worked on
+The version, such as `1.1.004 (8954a88)`, is at the bottom of the page and on every printout. Major and Minor
+are set in `version.json`; the third number counts the commits since that version started, and the commit id
+in brackets names the exact code. Each version is worked on
 in a `version-1.1` style branch and released by merging it into `main`. See `docs/versioning.md`.
 
 To support a new tax year, add its figures to `src/model/taxYear.ts`. When the PDF is revised,
