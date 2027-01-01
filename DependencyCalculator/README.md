@@ -5,6 +5,9 @@ A web page that walks a Tax-Aide volunteer through the AARP Foundation Tax-Aide
 then shows which of 11 tax benefits the dependent can qualify the taxpayer for: YES, NO or MAYBE,
 with the reason behind every NO and MAYBE. The result prints on one page for the taxpayer.
 
+When a grandparent lives with a parent and child, it can also ask one set of questions about all three, then
+compare what each adult gets if they claim the child.
+
 Nothing is stored: answers live in the page's memory and are gone when the tab closes.
 
 ## Use it
@@ -31,6 +34,9 @@ It is published at https://limeri.github.io/TaxAide/DependencyCalculator/ on eve
 - `src/benefits` — each result box's 11 benefits and the conditions on them (`resultTables.ts`).
 - `src/interview` — `PathWalker` works out the next question or the result from the answers alone;
   `Interview` holds the answers and moves between the start, question and result states.
+- `src/household` — the parent, child and grandparent questions. `HouseholdWalker` walks the same charts once per
+  claim; `claimTranslations.ts` answers each chart question from the household's facts.
+  `docs/multigeneration-design.md` explains the rules and test families.
 - `src/ui` — the screens, pop-ups, print layout and the one error handler.
 
 `docs/class-diagram.md` shows how the classes fit together.

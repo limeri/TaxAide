@@ -2,11 +2,12 @@
 
 How the calculator's code fits together. GitHub draws the diagrams below from their Mermaid text.
 
-The code is in four layers, each using only the ones under it:
+The code is in five layers, each using only the ones under it:
 
 | Layer | Folder | What it does |
 |---|---|---|
 | UI | `src/ui` | Draws the screens, pop-ups and printout, and reports errors. |
+| Household | `src/household` | The same for a parent, child and grandparent, walking the charts once per claim. |
 | Interview | `src/interview` | Holds one visit's answers and works out the next question or the result. |
 | Chart and benefits | `src/chart`, `src/benefits` | The two charts' boxes, and the 11 benefits at each result box. |
 | Model | `src/model` | The questions, answers, definitions and tax-year figures. |
@@ -248,6 +249,12 @@ that is how the walk finds the next question. The questions themselves are data 
 
 ```mermaid
 classDiagram
+  class AnswerSource {
+    <<interface>>
+    +has(id) boolean
+    +valueOf(id) string
+    +isOverridden(id) boolean
+  }
   class Answers {
     -Map~FactId,string~ values
     -Set~FactId~ overrides
@@ -337,7 +344,8 @@ classDiagram
     +fillText(template, details, filingJointly) string
   }
 
-  AnswerReader --> Answers : reads
+  AnswerSource <|.. Answers
+  AnswerReader --> AnswerSource : reads
   AnswerReader ..> NeedsAnswer : throws
   inferredAnswers ..> AnswerReader
   tiebreaker ..> AnswerReader
@@ -347,6 +355,91 @@ classDiagram
   GLOSSARY o-- Definition
   text ..> CaseDetails
   text ..> TaxYearFigures
+```
+
+## Households
+
+For a parent, child and grandparent, `HouseholdWalker` walks the charts once per claim. Each walk reads a
+`ClaimAnswers`, which translates chart questions into household facts. A fact not given yet throws
+`NeedsHouseholdAnswer`, and becomes the next question.
+
+```mermaid
+classDiagram
+  class HouseholdInterview {
+    -Map~HouseholdFactId,string~ answers
+    -HouseholdFactId[] history
+    +HouseholdState state
+    +HouseholdDetails details
+    +begin(details)
+    +answer(value)
+    +back()
+    +change(fact)
+    +startOver(taxYear)
+    +nextChild()
+  }
+  class HouseholdWalker {
+    -PathWalker charts
+    +walk(answers) HouseholdWalk
+  }
+  class HouseholdWalk {
+    <<union>>
+    HouseholdAsk or HouseholdDone
+  }
+  class HouseholdDone {
+    <<interface>>
+    +DoneWalk parentAsDependent
+    +Choice[] choices
+    +RuledOut[] ruledOut
+    +OtherParentResult otherParent
+  }
+  class Choice {
+    <<interface>>
+    +Adult claimant
+    +Claimant[] needsAgreementFrom
+    +AdultResult parent
+    +AdultResult grandparent
+  }
+  class AnswerSource {
+    <<interface>>
+  }
+  class ClaimAnswers {
+    +has(id) boolean
+    +valueOf(id) string
+    +isOverridden(id) boolean
+  }
+  class claimTranslations {
+    <<data>>
+    one ClaimTable per claim
+  }
+  class householdRules {
+    <<module>>
+    what the household's answers settle
+  }
+  class HouseholdReader {
+    +value(id) string
+    +yes(id) boolean
+    +used() HouseholdFactId[]
+  }
+  class NeedsHouseholdAnswer {
+    +HouseholdFactId factId
+  }
+  class HOUSEHOLD_FACTS {
+    <<data>>
+  }
+
+  HouseholdInterview --> HouseholdWalker
+  HouseholdWalker --> PathWalker
+  HouseholdWalker ..> HouseholdWalk : returns
+  HouseholdWalk <|.. HouseholdDone
+  HouseholdDone o-- Choice
+  HouseholdWalker ..> ClaimAnswers : one per claim
+  AnswerSource <|.. ClaimAnswers
+  ClaimAnswers --> claimTranslations
+  ClaimAnswers --> HouseholdReader
+  claimTranslations ..> householdRules
+  householdRules ..> HouseholdReader
+  HouseholdReader ..> NeedsHouseholdAnswer : throws
+  HouseholdInterview ..> HOUSEHOLD_FACTS
 ```
 
 ## Benefits
@@ -437,6 +530,7 @@ place errors reach the person.
 classDiagram
   class App {
     -Interview interview
+    -HouseholdView household
     -ErrorReporter errors
     -Popup popup
     -DefinitionsView definitions
@@ -486,12 +580,15 @@ classDiagram
     +change(fact)
     +startOver()
     +nextDependent()
+    +openHousehold(taxYear)
     +print()
   }
   class screens {
     <<module>>
     +startScreen(tools, nextDependent) HTMLElement
     +questionScreen(state, tools) HTMLElement
+    +householdStartScreen(details, nextChild, actions) HTMLElement
+    +householdResultScreen(done, tools) HTMLElement
     +resultScreen(state, tools) HTMLElement
     +answersPanel(list, answerFor, tools) HTMLElement
     +benefitExplanation(verdict, path, tools) HTMLElement
@@ -503,7 +600,17 @@ classDiagram
   }
   class Interview
 
+  class HouseholdView {
+    -HouseholdInterview interview
+    +boolean isOpen
+    +open(taxYear)
+    +fill(text) string
+    +page() PageParts
+  }
+
   App *-- Interview
+  App *-- HouseholdView
+  HouseholdView ..> screens : draws
   App *-- ErrorReporter
   App *-- Popup
   App *-- DefinitionsView

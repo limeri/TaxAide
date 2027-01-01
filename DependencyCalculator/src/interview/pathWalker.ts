@@ -1,7 +1,7 @@
 import { judgeBenefits } from '../benefits/verdicts';
 import type { ChartBox } from '../chart/box';
 import { Chart, ChartError, QUALIFYING_CHART } from '../chart/chart';
-import { AnswerReader, NeedsAnswer, type Answers } from '../model/answers';
+import { AnswerReader, NeedsAnswer, type AnswerSource } from '../model/answers';
 import type { FactId } from '../model/factCatalog';
 import { nextTaxpayerQuestion, taxpayerFactsUsed } from './taxpayerSteps';
 import type { AnswerList, PathStep, QuestionContext, Walk } from './walk';
@@ -29,7 +29,7 @@ export class PathWalker {
    * @returns The next question to ask, or the finished result with all 11 benefits.
    * @throws {ChartError} When the chart tables are broken (a programming mistake).
    */
-  walk(answers: Answers): Walk {
+  walk(answers: AnswerSource): Walk {
     const taxpayerFact = nextTaxpayerQuestion(answers);
     if (taxpayerFact) return { kind: 'ask', fact: taxpayerFact, context: ABOUT_TAXPAYER, path: [], answers: askedOnly(taxpayerFactsUsed(answers)) };
     const reader = new AnswerReader(answers);

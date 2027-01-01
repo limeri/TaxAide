@@ -11,6 +11,8 @@ Guidance for Claude Code in this repository. See README.md for what the app is a
   rewording, not a copy of the PDF.
 - Questions come one at a time: taxpayer questions first (kept for the next dependent), then the chart path,
   then only the follow-up questions the result box needs.
+- Parent, child and grandparent households start with the middle generation (the parent), and run the same charts
+  once per adult. Don't add a second set of rules; translate household facts into chart answers (`src/household`).
 - The results page always lists the same 11 benefits, each YES / NO / MAYBE, with a reason for anything not YES.
 
 ## Coding guidelines

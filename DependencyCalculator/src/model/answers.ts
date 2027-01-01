@@ -9,11 +9,18 @@ export class NeedsAnswer {
   constructor(readonly factId: FactId) {}
 }
 
+/** Where chart boxes and benefit rules get their answers: one taxpayer's answers, or a household's. */
+export interface AnswerSource {
+  has(id: FactId): boolean;
+  valueOf(id: FactId): string | undefined;
+  isOverridden(id: FactId): boolean;
+}
+
 /**
  * Stores the answers given so far, one value per fact, and which worked-out answers the person chose to
  * answer themselves instead.
  */
-export class Answers {
+export class Answers implements AnswerSource {
   private readonly values = new Map<FactId, string>();
   private readonly overrides = new Set<FactId>();
 
@@ -68,7 +75,7 @@ export class AnswerReader {
   private readonly factsUsed: FactId[] = [];
   private readonly workedOut = new Map<FactId, string>();
 
-  constructor(private readonly answers: Answers) {}
+  constructor(private readonly answers: AnswerSource) {}
 
   /**
    * Reads one answer and notes that the walk used it.

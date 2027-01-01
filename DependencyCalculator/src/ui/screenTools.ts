@@ -11,6 +11,8 @@ export interface InterviewActions {
   change(fact: FactId): void;
   startOver(): void;
   nextDependent(): void;
+  /** Switches to the questions about a parent, child and grandparent. */
+  openHousehold(taxYear: number): void;
   print(): void;
 }
 

@@ -1,5 +1,5 @@
 import { SUPPORTED_TAX_YEARS } from '../model/taxYear';
-import { h } from './dom';
+import { button, h } from './dom';
 import type { ScreenTools } from './screenTools';
 
 /**
@@ -24,7 +24,19 @@ export function startScreen(tools: ScreenTools, nextDependent: boolean): HTMLEle
     ? 'The answers about the taxpayer are kept. Enter the next dependent\'s name.'
     : 'Answer one question at a time to see which tax benefits the possible dependent can qualify the taxpayer for.';
   return h('section', { class: 'screen' }, h('h2', { text: nextDependent ? 'Next dependent' : 'Getting started', attrs: { tabindex: '-1' } }),
-    h('p', { text: intro }), form);
+    h('p', { text: intro }), form, nextDependent ? null : householdChoice(() => tools.actions.openHousehold(Number(year.value))));
+}
+
+/**
+ * Builds the choice to check a parent, child and grandparent together.
+ * @param open - Switches to the household questions.
+ * @returns The choice.
+ */
+function householdChoice(open: () => void): HTMLElement {
+  return h('div', { class: 'household-choice' },
+    h('h3', { text: 'Does a grandparent live with the parent and child?' }),
+    h('p', { text: 'Answer one set of questions about all three, and compare what each adult gets if they claim the child.' }),
+    button('Parent, child and grandparent', open));
 }
 
 /**
@@ -32,7 +44,7 @@ export function startScreen(tools: ScreenTools, nextDependent: boolean): HTMLEle
  * @param selected - The year to show as chosen.
  * @returns The drop-down.
  */
-function yearSelect(selected: number): HTMLSelectElement {
+export function yearSelect(selected: number): HTMLSelectElement {
   const select = h('select', { attrs: { id: 'tax-year' } });
   for (const year of SUPPORTED_TAX_YEARS) {
     const option = h('option', { text: String(year), attrs: { value: String(year) } });
@@ -49,7 +61,7 @@ function yearSelect(selected: number): HTMLSelectElement {
  * @param value - Its starting text.
  * @returns The labelled row, and the text box itself to read later.
  */
-function textField(id: string, label: string, value: string): { row: HTMLElement; input: HTMLInputElement } {
+export function textField(id: string, label: string, value: string): { row: HTMLElement; input: HTMLInputElement } {
   const input = h('input', { attrs: { id, type: 'text', autocomplete: 'off' } });
   input.value = value;
   return { row: labelled(id, label, input), input };
@@ -62,6 +74,6 @@ function textField(id: string, label: string, value: string): { row: HTMLElement
  * @param control - The control.
  * @returns The row holding both.
  */
-function labelled(id: string, label: string, control: HTMLElement): HTMLElement {
+export function labelled(id: string, label: string, control: HTMLElement): HTMLElement {
   return h('div', { class: 'field' }, h('label', { text: label, attrs: { for: id } }), control);
 }

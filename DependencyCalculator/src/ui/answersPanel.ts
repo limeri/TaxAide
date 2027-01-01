@@ -43,10 +43,19 @@ export function answersPanel(list: AnswerList | undefined, answerFor: (fact: Fac
  * @throws {Error} When the tax year isn't supported, from filling text placeholders.
  */
 function answerItem(fact: FactId, value: string, tools: ScreenTools): HTMLElement {
-  const change = h('button', { class: 'answer-change', attrs: { type: 'button', title: 'Change this answer' }, onClick: () => tools.actions.change(fact) },
-    h('span', { class: 'answer-label', text: factDefinition(fact).summary }),
-    h('span', { class: 'answer-value', text: answerLabel(fact, value, tools) }));
-  return h('li', {}, change);
+  return answerButton(factDefinition(fact).summary, answerLabel(fact, value, tools), () => tools.actions.change(fact));
+}
+
+/**
+ * Builds one line of an answer list, as a button that asks the question again.
+ * @param label - The question's short name.
+ * @param value - The answer, as shown on its button.
+ * @param onClick - Asks the question again.
+ * @returns The list item.
+ */
+export function answerButton(label: string, value: string, onClick: () => void): HTMLElement {
+  return h('li', {}, h('button', { class: 'answer-change', attrs: { type: 'button', title: 'Change this answer' }, onClick },
+    h('span', { class: 'answer-label', text: label }), h('span', { class: 'answer-value', text: value })));
 }
 
 /**

@@ -4,6 +4,8 @@ import type { PathStep } from '../interview/walk';
 import { h } from './dom';
 import type { ScreenTools } from './screenTools';
 
+type TextTools = Pick<ScreenTools, 'fill'>;
+
 /** The explanation shown when a NO or MAYBE benefit is opened, and the pieces shared with the path summary. */
 
 /** How each verdict is written on the badge. */
@@ -17,7 +19,7 @@ export const VERDICT_WORD: Record<Verdict, string> = { yes: 'YES', no: 'NO', may
  * @returns The explanation.
  * @throws {Error} When the tax year isn't supported, from filling text placeholders.
  */
-export function benefitExplanation(verdict: BenefitVerdict, path: readonly PathStep[], tools: ScreenTools): HTMLElement {
+export function benefitExplanation(verdict: BenefitVerdict, path: readonly PathStep[], tools: TextTools): HTMLElement {
   const sections = [
     section('Why', verdict.reasons, tools, 'why'),
     section('How the chart got here', pathReasons(path), tools, 'path'),
@@ -44,7 +46,7 @@ export function pathReasons(path: readonly PathStep[]): string[] {
  * @returns The section, or null when there are no lines.
  * @throws {Error} When the tax year isn't supported, from filling text placeholders.
  */
-export function section(title: string, lines: readonly string[], tools: ScreenTools, kind = ''): HTMLElement | null {
+export function section(title: string, lines: readonly string[], tools: TextTools, kind = ''): HTMLElement | null {
   if (!lines.length) return null;
   return h('section', { class: `detail-section ${kind}` }, h('h3', { text: title }),
     h('ul', {}, ...lines.map((line) => h('li', { text: tools.fill(line) }))));

@@ -252,3 +252,28 @@ div.benefit-row { padding-left: 2rem; }
   .answer-value { font-weight: 600; }
   .page-footer { margin-top: 0.75rem; padding-top: 0.4rem; font-size: 8pt; }
 }
+
+/* Parent, child and grandparent */
+
+.household-choice { max-width: 28rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.household-choice h3 { margin: 0; font-size: 1.1rem; }
+.person-line { margin: 0 0 0.5rem; }
+.choices { width: 100%; margin: 1rem 0; border-collapse: collapse; }
+.choices th, .choices td { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.choices tbody th { font-weight: 400; }
+.choices tbody td { font-weight: 600; }
+.agreement { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+.cell { width: 100%; padding: 0.25rem 0.6rem; border: 1px solid transparent; border-radius: 6px; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.cell:hover { border-color: var(--accent); }
+.cell:focus-visible { outline: 3px solid #f0b400; outline-offset: 1px; }
+.cell.yes { background: var(--yes-bg); color: var(--yes-ink); }
+.cell.no { background: var(--panel); color: var(--muted); }
+.cell.maybe { background: var(--maybe-bg); color: var(--maybe-ink); }
+.note { max-width: 40rem; margin: 0.5rem 0; }
+
+@media print {
+  .choices { margin: 0.4rem 0; font-size: 10pt; }
+  .choices th, .choices td { padding: 0.1rem 0.4rem; }
+  .cell { padding: 0; background: none !important; color: var(--ink) !important; }
+  .person-line, .note { margin: 0.2rem 0; font-size: 10pt; }
+}

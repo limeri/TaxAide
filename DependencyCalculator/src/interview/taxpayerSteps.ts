@@ -1,19 +1,19 @@
-import type { Answers } from '../model/answers';
+import type { AnswerSource } from '../model/answers';
 import { YES } from '../model/choices';
 import type { FactId } from '../model/factCatalog';
 
 /** The taxpayer questions, in the order asked, each with when it applies. */
 interface TaxpayerStep {
   readonly fact: FactId;
-  readonly askWhen: (answers: Answers) => boolean;
+  readonly askWhen: (answers: AnswerSource) => boolean;
 }
 
 /** Small tests on the answers given so far that decide which taxpayer questions apply; none asks a question. */
-const said = (answers: Answers, id: FactId) => answers.valueOf(id) === YES;
+const said = (answers: AnswerSource, id: FactId) => answers.valueOf(id) === YES;
 const always = () => true;
-const married = (a: Answers) => said(a, 'tpMarried');
-const joint = (a: Answers) => married(a) && said(a, 'filingJointly');
-const marriedNotJoint = (a: Answers) => married(a) && !said(a, 'filingJointly');
+const married = (a: AnswerSource) => said(a, 'tpMarried');
+const joint = (a: AnswerSource) => married(a) && said(a, 'filingJointly');
+const marriedNotJoint = (a: AnswerSource) => married(a) && !said(a, 'filingJointly');
 
 const STEPS: readonly TaxpayerStep[] = [
   { fact: 'tpCitizenship', askWhen: always },
@@ -35,7 +35,7 @@ const STEPS: readonly TaxpayerStep[] = [
  * @param answers - The answers given so far.
  * @returns The questions that apply, up to and including the first unanswered one.
  */
-function applicableSteps(answers: Answers): FactId[] {
+function applicableSteps(answers: AnswerSource): FactId[] {
   const facts: FactId[] = [];
   for (const step of STEPS) {
     if (!step.askWhen(answers)) continue;
@@ -50,7 +50,7 @@ function applicableSteps(answers: Answers): FactId[] {
  * @param answers - The answers given so far.
  * @returns The question, or undefined once every one that applies is answered.
  */
-export function nextTaxpayerQuestion(answers: Answers): FactId | undefined {
+export function nextTaxpayerQuestion(answers: AnswerSource): FactId | undefined {
   return applicableSteps(answers).find((fact) => !answers.has(fact));
 }
 
@@ -59,7 +59,7 @@ export function nextTaxpayerQuestion(answers: Answers): FactId | undefined {
  * @param answers - The answers given so far.
  * @returns Those questions, in the order asked.
  */
-export function taxpayerFactsUsed(answers: Answers): FactId[] {
+export function taxpayerFactsUsed(answers: AnswerSource): FactId[] {
   return applicableSteps(answers).filter((fact) => answers.has(fact));
 }
 

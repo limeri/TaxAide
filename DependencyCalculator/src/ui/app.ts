@@ -7,11 +7,19 @@ import { answersPanel } from './answersPanel';
 import { DefinitionsView } from './definitions';
 import { button, h } from './dom';
 import { ErrorReporter } from './errorReporter';
+import { HouseholdView } from './householdView';
 import { Popup } from './popup';
 import { questionScreen } from './questionScreen';
 import { resultScreen } from './resultScreen';
 import type { InterviewActions, ScreenTools } from './screenTools';
 import { startScreen } from './startScreen';
+
+/** What the current screen puts on the page. */
+export interface PageParts {
+  readonly screen: HTMLElement;
+  readonly answers: HTMLElement;
+  readonly caseLine: string;
+}
 
 /** The page: lays it out once, then redraws the current screen and the answers list after every action. */
 export class App {
@@ -24,6 +32,8 @@ export class App {
   private readonly errors = new ErrorReporter(this.banner);
   private readonly popup: Popup;
   private readonly definitions: DefinitionsView;
+  /** The parent, child and grandparent questions; takes over the page while it is open. */
+  private readonly household: HouseholdView;
 
   /**
    * Sets up the page's parts; nothing is drawn until start.
@@ -32,6 +42,7 @@ export class App {
   constructor(private readonly root: HTMLElement) {
     this.popup = new Popup(root);
     this.definitions = new DefinitionsView(this.popup, (text) => this.fill(text));
+    this.household = new HouseholdView({ definitions: this.definitions, popup: this.popup, run: (action) => this.run(action), print: () => window.print() });
   }
 
   /** Installs the error handler, lays out the page, hooks up the keyboard and printing, and draws the start screen. */
@@ -50,16 +61,27 @@ export class App {
    * @throws {Error} When a screen can't be drawn; callers run this through the error handler.
    */
   private render(): void {
+    const page = this.household.isOpen ? this.household.page() : this.taxpayerPage();
+    this.screen.replaceChildren(page.screen);
+    this.aside.replaceChildren(page.answers);
+    this.caseLine.textContent = page.caseLine;
+    page.screen.querySelector<HTMLElement>('h2')?.focus();
+  }
+
+  /**
+   * Builds the one-taxpayer calculator's current screen, answer list and case line.
+   * @returns The page's parts.
+   * @throws {Error} When a screen can't be drawn.
+   */
+  private taxpayerPage(): PageParts {
     const tools = this.tools();
     const state = this.interview.state;
-    const content = state instanceof QuestionState ? questionScreen(state, tools)
+    const screen = state instanceof QuestionState ? questionScreen(state, tools)
       : state instanceof ResultState ? resultScreen(state, tools)
       : startScreen(tools, this.interview.answerFor('tpCitizenship') !== undefined);
-    this.screen.replaceChildren(content);
     const list = state instanceof QuestionState || state instanceof ResultState ? state.walk.answers : undefined;
-    this.aside.replaceChildren(answersPanel(list, (fact) => this.interview.answerFor(fact), tools));
-    this.caseLine.textContent = caseLine(this.interview.caseDetails);
-    content.querySelector<HTMLElement>('h2')?.focus();
+    const answers = answersPanel(list, (fact) => this.interview.answerFor(fact), tools);
+    return { screen, answers, caseLine: caseLine(this.interview.caseDetails) };
   }
 
   /**
@@ -78,6 +100,7 @@ export class App {
    * @throws {Error} When the tax year isn't supported.
    */
   private fill(text: string): string {
+    if (this.household.isOpen) return this.household.fill(text);
     return fillText(text, this.interview.caseDetails, this.interview.filingJointly);
   }
 
@@ -86,17 +109,25 @@ export class App {
    * @returns The actions.
    */
   private actions(): InterviewActions {
-    const run = <A extends unknown[]>(action: (...args: A) => void) =>
-      this.errors.guard((...args: A) => { action(...args); this.render(); });
     return {
-      begin: run((details: CaseDetails) => this.interview.begin(details)),
-      answer: run((value: string) => this.interview.answer(value)),
-      back: run(() => this.interview.back()),
-      change: run((fact: FactId) => this.interview.change(fact)),
-      startOver: run(() => this.interview.startOver()),
-      nextDependent: run(() => this.interview.nextDependent()),
+      begin: this.run((details: CaseDetails) => this.interview.begin(details)),
+      answer: this.run((value: string) => this.interview.answer(value)),
+      back: this.run(() => this.interview.back()),
+      change: this.run((fact: FactId) => this.interview.change(fact)),
+      startOver: this.run(() => this.interview.startOver()),
+      nextDependent: this.run(() => this.interview.nextDependent()),
+      openHousehold: this.run((taxYear: number) => this.household.open(taxYear)),
       print: this.errors.guard(() => window.print()),
     };
+  }
+
+  /**
+   * Wraps an action so that it goes through the error handler, then redraws.
+   * @param action - What a button does.
+   * @returns The wrapped action.
+   */
+  private run<A extends unknown[]>(action: (...args: A) => void): (...args: A) => void {
+    return this.errors.guard((...args: A) => { action(...args); this.render(); });
   }
 
   /** The printout dates itself and opens every explanation, however printing was started. */
@@ -119,7 +150,7 @@ export class App {
    * @param event - The key press.
    */
   private shortcut(event: KeyboardEvent): void {
-    if (!(this.interview.state instanceof QuestionState) || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.target instanceof HTMLInputElement || document.querySelector('dialog[open]')) return;
     const key = event.key.toLowerCase();
     const index = key === 'y' ? 1 : key === 'n' ? 2 : Number(key);
