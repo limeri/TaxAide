@@ -24,7 +24,7 @@ export interface ResultTable {
 const ALWAYS: readonly Condition[] = [];
 const HOH = [headOfHouseholdMarriage, paidHomeCost];
 const QSS = [survivingSpouse, paidHomeCost];
-const EIC = [yourSsn, spouseSsnIfJoint, dependentSsn, notQualifyingChildOfAnother, earnedIncomeFiling, earnedIncomeCitizenship];
+const EIC = [yourSsn, spouseSsnIfJoint, dependentSsn, earnedIncomeCitizenship, earnedIncomeFiling, notQualifyingChildOfAnother];
 const EIC_UNMARRIED_CHILD = [dependentNotMarried, ...EIC];
 const EDUCATION = [notMarriedFilingSeparately, notNonresidentForEducation, yourOrSpouseSsn, dependentSsn];
 const AOC = [...EDUCATION, noDrugConviction];

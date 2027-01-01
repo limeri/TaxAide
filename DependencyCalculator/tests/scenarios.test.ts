@@ -9,6 +9,7 @@ const COLORADO_DEFAULT = {
   depCitizenship: 'usCitizen', relationship: 'child', depAge: 'from1to12', olderThanYou: 'no',
   monthsWithYou: 'twelve', qualifyingChildOfAnother: 'no',
   parentsLivedApart: 'no', depGaveOverHalfOwnSupport: 'no', depHasSsn: 'yes', drugConviction: 'no',
+  tpIsQualifyingChildOfAnother: 'no',
 } as const;
 
 describe('typical cases', () => {
@@ -90,11 +91,31 @@ describe('special cases', () => {
   it('rules out education credits when married filing separately and living together', () => {
     const result = runScenario({
       ...COLORADO_DEFAULT, filingJointly: 'no', livedApartFromSpouse: 'no', spouseNonresidentAlien: 'no', paidOverHalfHomeCost: 'yes',
+      separationAgreement: 'no',
     });
     const verdicts = verdictsOf(result);
     expect(verdicts.lifetimeLearning).toBe('no');
     expect(verdicts.headOfHousehold).toBe('no');
-    expect(verdicts.earnedIncome).toBe('maybe');
+    expect(verdicts.earnedIncome).toBe('no');
+  });
+
+  it('allows EIC when filing separately with a separation agreement', () => {
+    const result = runScenario({
+      ...COLORADO_DEFAULT, filingJointly: 'no', livedApartFromSpouse: 'no', separationAgreement: 'yes',
+      spouseNonresidentAlien: 'no', paidOverHalfHomeCost: 'yes',
+    });
+    expect(verdictsOf(result).earnedIncome).toBe('yes');
+  });
+
+  it('rules out EIC for a self-supporting student who lives with a parent, though no one can claim the student', () => {
+    const verdicts = verdictsOf(runScenario({ ...SINGLE, tpIsQualifyingChildOfAnother: 'yes' }));
+    expect(verdicts.dependentChild).toBe('yes');
+    expect(verdicts.childTaxCredit).toBe('yes');
+    expect(verdicts.earnedIncome).toBe('no');
+  });
+
+  it('never asks a couple filing jointly whether they are a qualifying child for EIC', () => {
+    expect(runScenario(COLORADO_DEFAULT).walk.answers.listed).not.toContain('tpIsQualifyingChildOfAnother');
   });
 
   it('never makes a spouse a dependent', () => {

@@ -26,7 +26,6 @@ const STEPS: readonly TaxpayerStep[] = [
   { fact: 'spouseNonresidentAlien', askWhen: marriedNotJoint },
   { fact: 'spouseDiedRecently', askWhen: (a) => !married(a) },
   { fact: 'tpCanBeClaimed', askWhen: always },
-  { fact: 'tpIsQualifyingChildOfAnother', askWhen: (a) => said(a, 'tpCanBeClaimed') },
   // Only head of household and QSS use this, and neither applies to a joint return.
   { fact: 'paidOverHalfHomeCost', askWhen: (a) => !joint(a) },
 ];

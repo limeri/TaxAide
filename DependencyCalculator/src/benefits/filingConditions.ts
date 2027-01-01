@@ -3,7 +3,7 @@ import type { AnswerReader } from '../model/answers';
 import { filesJointly, monthsWithYou } from '../model/inferredAnswers';
 import { isChildOrStepchild, isChildStepchildOrFosterChild } from '../model/relationships';
 import { livedAllYear } from '../model/residency';
-import { fail, maybe, PASS, requireYes, type Condition } from './check';
+import { fail, PASS, requireYes, type Condition } from './check';
 
 /** Conditions about the taxpayer's marriage, filing status and home. Each follows the Condition contract (check.ts). */
 
@@ -69,10 +69,10 @@ export const careCreditFiling: Condition = (a) => {
 
 /** Page 5: EIC while married filing separately. */
 export const earnedIncomeFiling: Condition = (a) => {
-  if (!isMarried(a) || a.yes('filingJointly') || a.yes('livedApartFromSpouse')) return PASS;
-  return maybe(
+  if (!isMarried(a) || a.yes('filingJointly') || a.yes('livedApartFromSpouse') || a.yes('separationAgreement')) return PASS;
+  return fail(
     'You are married filing separately. EIC is allowed only if you lived apart from your spouse for the last six months ' +
-      'of the year, or have a written separation agreement and were not living together at the end of the year.',
+      'of the year, or have a separation decree or agreement and were not living together at the end of the year.',
   );
 };
 
@@ -82,10 +82,13 @@ export const earnedIncomeCitizenship: Condition = (a) =>
     ? fail('To claim EIC you must be a U.S. citizen or resident alien all year.')
     : PASS;
 
-/** EIC: you can't be claimed as someone else's qualifying child. */
+/**
+ * EIC: you aren't someone else's qualifying child. Support doesn't count for EIC (Pub 596, rule 10), so this is
+ * asked even when no one can claim you as a dependent. A couple claiming EIC on a joint return never is one.
+ */
 export const notQualifyingChildOfAnother: Condition = (a) => {
-  if (!a.yes('tpCanBeClaimed')) return PASS;
-  return a.yes('tpIsQualifyingChildOfAnother') ? fail('{You} can be claimed as someone else\'s qualifying child.') : PASS;
+  if (filesJointly(a)) return PASS;
+  return a.yes('tpIsQualifyingChildOfAnother') ? fail('You are someone else\'s qualifying child for EIC.') : PASS;
 };
 
 /** Education credits: neither you nor your spouse (on a joint return) is a nonresident alien. */

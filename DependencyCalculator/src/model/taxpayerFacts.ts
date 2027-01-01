@@ -62,6 +62,16 @@ export const TAXPAYER_FACTS = {
     options: yesNo(),
     terms: ['temporaryAbsence'],
   },
+  separationAgreement: {
+    about: 'taxpayer',
+    summary: 'Separation agreement, and apart at year end',
+    prompt: 'Do both of these apply to {tp}?',
+    details: [
+      '{Tp} has a separation decree, instrument or written agreement with {tps} spouse (not a divorce decree).',
+      '{Tp} and {tps} spouse were not living in the same household at the end of {year}.',
+    ],
+    options: yesNo('Yes, both apply', 'No'),
+  },
   spouseNonresidentAlien: {
     about: 'taxpayer',
     summary: 'Spouse a nonresident alien',
@@ -98,16 +108,19 @@ export const TAXPAYER_FACTS = {
   },
   tpIsQualifyingChildOfAnother: {
     about: 'taxpayer',
-    summary: 'Taxpayer is someone\'s qualifying child',
-    prompt: 'Can {tpOrSpouse} be claimed as someone else\'s qualifying child?',
+    summary: 'Taxpayer is someone\'s qualifying child for EIC',
+    prompt: 'For EIC, is {tp} the qualifying child of someone else, such as a parent {tp} lives with?',
     details: [
-      'A qualifying child is the other person\'s child, stepchild, foster child, brother, sister, stepbrother ' +
-        'or stepsister, or a descendant of one; under 19, or under 24 and a full-time student, or permanently ' +
-        'and totally disabled; who lived with that person for more than half the year and did not provide more ' +
-        'than half of their own support.',
+      'Answer No if {tp} was 24 or older, unless {tp} was permanently and totally disabled.',
+      'Answer Yes if {tp} lived for more than half of {year} with a parent, stepparent, foster parent, grandparent, ' +
+        'or older brother, sister, aunt or uncle, and was under 19, or under 24 and a full-time student, or ' +
+        'permanently and totally disabled.',
+      'For EIC, it does not matter who provided {tps} support.',
+      'Answer No if that person does not have to file a return, and does not file or files only to get back withheld ' +
+        'income tax or estimated tax.',
     ],
     options: yesNo(),
-    terms: ['qualifyingChild', 'anyOtherTaxpayer'],
+    terms: ['fullTimeStudent', 'disabled', 'temporaryAbsence', 'anyOtherTaxpayer'],
   },
   paidOverHalfHomeCost: {
     about: 'taxpayer',
