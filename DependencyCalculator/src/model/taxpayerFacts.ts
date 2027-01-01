@@ -116,6 +116,7 @@ export const TAXPAYER_FACTS = {
         'or older brother, sister, aunt or uncle, and was under 19, or under 24 and a full-time student, or ' +
         'permanently and totally disabled.',
       'For EIC, it does not matter who provided {tps} support.',
+      'Answer No if {tp} was married at the end of {year}, unless that person can claim {tp} as a dependent.',
       'Answer No if that person does not have to file a return, and does not file or files only to get back withheld ' +
         'income tax or estimated tax.',
     ],
